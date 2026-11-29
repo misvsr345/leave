@@ -11355,7 +11355,8 @@ async function blLoad_() {
       h += dpTable_(['Details', ''], pend.map(i => [
         '<div style="text-align:left;"><b>' + escHtml_(i.name) + '</b> <span style="opacity:.65;">' + escHtml_(i.empId) + (i.counter ? ' · ' + escHtml_(i.counter) : '') + '</span>'
         + '<br>' + escHtml_(i.type) + ' · ' + dr(i)
-        + '<br><span style="color:#b3261e;">' + escHtml_(i.reason) + '</span></div>',
+        + '<br><span style="color:#b3261e;">' + escHtml_(i.reason) + '</span>'
+        + '<br><span style="opacity:.65;font-size:11px;">Requested ' + escHtml_(i.time) + '</span></div>',
         '<button class="btn-sm" style="background:#16a34a;color:#fff;margin-bottom:4px;" onclick="blAct_(' + i.row + ',\'allow\',this)">✓ Allow</button><br>'
         + '<button class="btn-sm" style="background:#b3261e;color:#fff;" onclick="blAct_(' + i.row + ',\'decline\',this)">✗ Decline</button>']));
     } else h += '<div style="padding:8px;">Nothing waiting. 👍</div>';
@@ -21093,9 +21094,18 @@ function loadKpiTarget(who) {
 // employees (who only ever see their own single row) keep the card
 // view (kpiRowCardHtml) since a whole wide table for one row adds
 // nothing.
+// Rounds a KPI number to the given decimals, keeping a trailing % when the value had one. Text such as "—" stays as it is.
+function kpiNum_(v, d) {
+  if (v === null || v === undefined || v === '') return v === 0 ? (0).toFixed(d) : '';
+  const t = String(v).trim(), pct = /%$/.test(t), n = Number(t.replace(/%$/, '').replace(/,/g, ''));
+  if (isNaN(n)) return t;
+  return n.toFixed(d) + (pct ? '%' : '');
+}
 function kpiTableHtml(rows, storeTotal) {
   const xs = frqIsMis_(); // the Excess column is for MIS only
   const fmtScore = v => { const n = Number(v); return isNaN(n) ? v : n.toFixed(2); };
+  // Numbers in this table show two decimals (e.g. 495.04); the Golden Aura group shows three (e.g. 38.080). Counts stay whole numbers.
+  const f2 = v => kpiNum_(v, 2), f3 = v => kpiNum_(v, 3);
   // v-fix (BRO: "running month KPI score lo conversion ravadam ledu,
   // backend sheet lo data undi kani ikkada radu" — real bug found): this
   // table (the ADMIN multi-employee view) was simply missing the
@@ -21122,11 +21132,11 @@ function kpiTableHtml(rows, storeTotal) {
   </tr>`;
   const body = rows.map(r => `<tr>
     <td>${r.place}</td><td style="text-align:left;font-weight:700;">${properCase(r.employee)}</td><td>${r.grade}</td><td>${r.gradeLabel}</td>
-    <td style="font-weight:800;">${fmtScore(r.overallScore)}</td><td>${r.deals}</td><td style="font-weight:700;color:var(--gold-dark,#8a6a2a);">${r.conversionPct}</td>
-    <td>${r.purchTarget}</td><td>${r.purchases}</td><td>${r.purchAchPct}</td><td>${r.purchScore}</td><td>${r.dealsRatio}</td><td>${r.dealsBonus}</td>
-    <td>${r.loyalTarget}</td><td>${r.loyaltyCards}</td><td>${r.loyaltyAchPct}</td><td>${r.loyaltyScore}</td>
-    <td>${r.goldTarget}</td><td>${r.goldenAura}</td><td>${r.goldenAchPct}</td><td>${r.goldenScore}</td>
-    <td>${r.dsrOnTime}</td><td>${r.dsrLate}</td><td>${r.dsrNoEntry}</td><td>${r.dsrScore}</td>${xs ? `<td style="color:var(--text3);">${Number(r.dsrExcess) || 0}</td>` : ''}
+    <td style="font-weight:800;">${fmtScore(r.overallScore)}</td><td>${r.deals}</td><td style="font-weight:700;color:var(--gold-dark,#8a6a2a);">${f2(r.conversionPct)}</td>
+    <td>${f2(r.purchTarget)}</td><td>${r.purchases}</td><td>${f2(r.purchAchPct)}</td><td>${f2(r.purchScore)}</td><td>${f2(r.dealsRatio)}</td><td>${f2(r.dealsBonus)}</td>
+    <td>${f2(r.loyalTarget)}</td><td>${r.loyaltyCards}</td><td>${f2(r.loyaltyAchPct)}</td><td>${f2(r.loyaltyScore)}</td>
+    <td>${f3(r.goldTarget)}</td><td>${r.goldenAura}</td><td>${f3(r.goldenAchPct)}</td><td>${f3(r.goldenScore)}</td>
+    <td>${r.dsrOnTime}</td><td>${r.dsrLate}</td><td>${r.dsrNoEntry}</td><td>${f2(r.dsrScore)}</td>${xs ? `<td style="color:var(--text3);">${Number(r.dsrExcess) || 0}</td>` : ''}
     <td style="font-size:10px;color:var(--text3);white-space:nowrap;">${r.lastUpdated}</td>
   </tr>`).join('');
   // v-add (BRO: "all employee data kalipithe store data, ade kavali
@@ -21152,10 +21162,10 @@ function kpiTableHtml(rows, storeTotal) {
   // don't have a meaningful store-wide equivalent, so those stay —.
   const storeTotalRow = storeTotal ? `<tr style="background:var(--purple-bg,#f3e8ff);font-weight:800;border-top:2px solid var(--purple);">
     <td>—</td><td style="text-align:left;">🏪 ${properCase(storeTotal.employee)}</td><td>—</td><td>—</td>
-    <td>${storeTotal.avgOverallScore}</td><td>${storeTotal.deals}</td><td>${storeTotal.conversionPct}</td>
-    <td>${storeTotal.purchTargetTotal}</td><td>${storeTotal.purchases}</td><td>${storeTotal.purchAchPct}</td><td>—</td><td>—</td><td>—</td>
-    <td>${storeTotal.loyalTargetTotal}</td><td>${storeTotal.loyaltyCards}</td><td>${storeTotal.loyaltyAchPct}</td><td>—</td>
-    <td>${storeTotal.goldTargetTotal}</td><td>${storeTotal.goldenAura}</td><td>${storeTotal.goldenAchPct}</td><td>—</td>
+    <td>${f2(storeTotal.avgOverallScore)}</td><td>${storeTotal.deals}</td><td>${f2(storeTotal.conversionPct)}</td>
+    <td>${f2(storeTotal.purchTargetTotal)}</td><td>${storeTotal.purchases}</td><td>${f2(storeTotal.purchAchPct)}</td><td>—</td><td>—</td><td>—</td>
+    <td>${f2(storeTotal.loyalTargetTotal)}</td><td>${storeTotal.loyaltyCards}</td><td>${f2(storeTotal.loyaltyAchPct)}</td><td>—</td>
+    <td>${f3(storeTotal.goldTargetTotal)}</td><td>${storeTotal.goldenAura}</td><td>${f3(storeTotal.goldenAchPct)}</td><td>—</td>
     <td>${storeTotal.dsrOnTime}</td><td>${storeTotal.dsrLate}</td><td>${storeTotal.dsrNoEntry}</td><td>—</td>${xs ? `<td>${storeTotal.dsrExcess || 0}</td>` : ''}
     <td style="font-size:10px;">🧾 ${storeTotal.totalDsrEntries} total entries</td>
   </tr>` : '';
