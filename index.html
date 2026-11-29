@@ -7623,13 +7623,20 @@ function applyLoginBgImage_(s) {
   // Expired images are dropped here too, so a cached copy of the settings never shows one past its expiry date.
   const bgLive_ = (url, exp) => {
     if (!url) return '';
-    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(exp || ''));
-    if (m && new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59).getTime() < Date.now()) return '';
+    const str = String(exp || '').trim();
+    if (!str) return url;
+    let end = null;
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(str);
+    const d = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(str);
+    if (m) end = new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59);
+    else if (d) end = new Date(+d[3], +d[2] - 1, +d[1], 23, 59, 59);
+    else { const t = new Date(str); if (!isNaN(t.getTime())) { t.setHours(23, 59, 59, 0); end = t; } }
+    if (end && end.getTime() < Date.now()) return '';
     return url;
   };
   const list = [bgLive_(s.bgImageUrl, s.bgImageExpiry), bgLive_(s.bgImage2Url, s.bgImage2Expiry)].filter(Boolean);
   const same = list.length === loginBgList_.length && list.every((u, i) => u === loginBgList_[i]);
-  if (same && loginBgTimer_ !== undefined && (list.length < 2 || loginBgTimer_)) return; // nothing changed
+  if (same && (list.length < 2 || loginBgTimer_) && (list.length > 0 || !img || img.style.display === 'none')) return; // nothing changed
   loginBgList_ = list;
   if (loginBgTimer_) { clearInterval(loginBgTimer_); loginBgTimer_ = null; }
   if (list.length && img) {
