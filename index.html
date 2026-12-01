@@ -18564,7 +18564,7 @@ function validateMobileNo(raw) {
 // ══════════════════════════════════════
 // v-add (BRO: Occupation on New Loyalty Card — type to filter the list, empty by default, "Other" = manual).
 // ncOccupation stays the single value-holder every other function already reads.
-const NC_OCC_LIST_ = ["Accountant", "Agriculture / Farmer", "Architect", "Army Personnel", "Artist", "Bank Employee", "Beautician", "Business Owner", "Carpenter", "Chef / Cook", "Civil Engineer", "Clerk", "Company Director", "Construction Worker", "Consultant", "Contractor", "Delivery Executive", "Dentist", "Designer", "Doctor", "Driver", "Electrician", "Electronics Technician", "Entrepreneur / Startup Founder", "Factory Employee", "Fashion Designer", "Fisherman", "Florist", "Freelancer", "Government Employee", "Government Officer", "Government Teacher", "Homemaker", "Hospital Staff", "Hotel Staff", "Housekeeping Staff", "Journalist", "Labourer", "Lawyer", "Nurse", "Office Assistant", "Other Medical Professional", "Painter", "Pharmacist", "Photographer", "Pilot", "Plumber", "Police Personnel", "Politician", "Post Office Employee", "Private School Teacher", "Private Sector Employee", "Professor / Lecturer", "Railway Employee", "Retired Employee", "Sales Executive", "Security Guard", "Self-Employed", "Shopkeeper / Retailer", "Social Worker", "Software Engineer", "Student", "Tailor", "Technician", "Telecom Employee", "Travel Agent", "Veterinarian", "Waiter / Restaurant Staff", "Warehouse Employee", "Web Developer", "Worker"];
+const NC_OCC_LIST_ = ["Accountant", "Agriculture / Farmer", "Architect", "Army Personnel", "Artist", "Bank Employee", "Beautician", "Business Owner", "Carpenter", "Chef / Cook", "Civil Engineer", "Clerk", "Company Director", "Construction Worker", "Consultant", "Contractor", "Delivery Executive", "Dentist", "Designer", "Doctor", "Driver", "Electrician", "Electronics Technician", "Entrepreneur / Startup Founder", "Factory Employee", "Fashion Designer", "Fisherman", "Florist", "Freelancer", "Government Employee", "Government Officer", "Government Teacher", "Hospital Staff", "Hotel Staff", "House Wife", "Journalist", "Labourer", "Lawyer", "Nurse", "Office Assistant", "Other Medical Professional", "Painter", "Pharmacist", "Photographer", "Pilot", "Plumber", "Police Personnel", "Politician", "Post Office Employee", "Private School Teacher", "Private Sector Employee", "Professor / Lecturer", "Railway Employee", "Retired Employee", "Sales Executive", "Security Guard", "Self-Employed", "Shopkeeper / Retailer", "Social Worker", "Software Engineer", "Student", "Tailor", "Technician", "Telecom Employee", "Travel Agent", "Veterinarian", "Waiter / Restaurant Staff", "Warehouse Employee", "Web Developer", "Worker"];
 let ncOccManual_ = false, ncOccMatches_ = [];
 function ncOccInput() {
   const inp = document.getElementById('ncOccupation'), box = document.getElementById('ncOccList');
@@ -20907,16 +20907,15 @@ function showPerformerPopup_(res, infoOnly) {
   else if (infoOnly)                    { titleTxt = '🏆 Performer of the Month'; subTxt = mo + ' — Result'; }
   else                                  { titleTxt = '🎉 Congratulations!'; subTxt = mo + ' — Performer of the Month'; }
   const cons = res.consistent
-    ? `<div style="margin:10px 0 2px;padding:9px 12px;border-radius:10px;background:linear-gradient(135deg,#C9A84C,#E8C766);color:#1A0A3D;font-weight:800;font-size:13px;">⭐ CONSISTENT PERFORMANCE — ${res.streak || 2} months in a row</div>` : '';
+    ? `<div style="margin:10px 0 2px;padding:9px 12px;border-radius:10px;background:linear-gradient(135deg,#C9A84C,#E8C766);color:#1A0A3D;font-weight:800;font-size:13px;">⭐ Consistent Performance — ${res.streak || 2} Months In A Row</div>` : '';
   div.innerHTML = `<div class="modal-box" style="max-width:400px;text-align:center;">
     <div style="font-size:44px;line-height:1.1;">🏆</div>
     <div class="modal-title" style="margin-top:4px;">${titleTxt}</div>
     <div style="font-size:13px;color:var(--text3);margin:2px 0 10px;">${subTxt}</div>
     <div style="border:1.5px solid var(--gold);border-radius:12px;padding:12px;background:var(--purple-bg);text-align:left;">
-      <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--text3);">🥇 PERFORMER OF THE MONTH (WINNER)</div>
+      <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--text3);">🥇 Performer Of The Month (Winner)</div>
       <div style="font-size:18px;font-weight:800;color:var(--text);margin-top:2px;">${res.name}</div>
-      <div style="font-size:12px;color:var(--text3);">Score: ${res.score}${res.grade ? ' · Grade ' + res.grade : ''}</div>
-      ${res.runnerUp ? `<div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--text3);margin-top:10px;">🥈 2ND PLACE</div><div style="font-size:15px;font-weight:800;color:var(--text);margin-top:2px;">${res.runnerUp}</div>` : ''}
+      ${res.runnerUp ? `<div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--text3);margin-top:10px;">🥈 2nd Place</div><div style="font-size:15px;font-weight:800;color:var(--text);margin-top:2px;">${res.runnerUp}</div>` : ''}
     </div>
     ${cons}
     <button class="btn-primary" style="width:100%;margin-top:14px;" onclick="document.getElementById('performerOfMonthModal').remove();_drainAutoPopupQueue_();">OK</button>
@@ -20945,10 +20944,10 @@ function loadEomBanner(who) {
       if (mm) eomMonth = (mm[1].charAt(0).toUpperCase() + mm[1].slice(1).toLowerCase()) + (mm[2] ? ' ' + mm[2] : '');
     } catch (e) {}
     if (res.monthLabel) eomMonth = res.monthLabel;
-    const eomHead = res.consistent ? 'CONSISTENT PERFORMANCE — PERFORMER OF THE MONTH' : 'PERFORMER OF THE MONTH';
+    const eomHead = res.consistent ? 'Consistent Performance — Performer Of The Month' : 'Performer Of The Month';
     const eomStreak = res.consistent ? ` — ${res.streak || 2} months in a row ⭐` : '';
     const eomRunner = res.runnerUp ? ` &nbsp;|&nbsp; 🥈 Runner-up: ${res.runnerUp}` : '';
-    box.innerHTML = `<div class="bday-marquee-track" style="animation-duration:40s;"><span class="bday-marquee-text" style="color:#1A0A3D;text-shadow:none;">🏆 ${eomHead}${eomMonth ? ' (' + eomMonth + ')' : ''} — ${res.name}${eomStreak} — Score: ${res.score}${eomRunner} 🏆</span></div>`;
+    box.innerHTML = `<div class="bday-marquee-track" style="animation-duration:40s;"><span class="bday-marquee-text" style="color:#1A0A3D;text-shadow:none;">🏆 ${eomHead}${eomMonth ? ' (' + eomMonth + ')' : ''} — ${res.name}${eomStreak}${eomRunner} 🏆</span></div>`;
   }).catch(() => { box.style.display = 'none'; box.innerHTML = ''; });
 }
 
@@ -26421,6 +26420,7 @@ async function eomRulesOpen_() {
     if (!r || !r.ok) throw new Error((r && r.error) || 'Could not load');
     slOpenModal('<div class="modal-title">🏆 Performer of the Month — Rules</div><div class="kd-note">An employee must meet all three and also be the team Topper (Rank #1).</div>' +
       slField('eomScore', 'Minimum overall score', r.score, 'number') + slField('eomLoy', 'Loyalty cards — % of target', r.loyalty, 'number') + slField('eomGold', 'Golden Plan — % of target', r.golden, 'number') +
+      '<div class="kd-note" style="margin-top:8px;">🥈 2nd Place is shown in the scroller and popup only if that employee has Golden Plan 33% of target or more, Loyalty Cards 50% of target or more, and Score 80 or more (all three).</div>' +
       '<button class="btn-primary" style="width:100%;margin-top:8px;" onclick="eomRulesSave_()">Save</button>');
   } catch (e) { slOpenModal('<div class="empty-state"><p>Could not load.</p></div>'); }
 }
