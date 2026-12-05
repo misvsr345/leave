@@ -14273,7 +14273,13 @@ function loadEmpListWithCache(cacheKey, fetchFn, renderFn) {
   }).catch(err => { throw err; });
 }
 
-let directEmpCache = [];
+// Filled straight from the browser copy on page load, so every employee dropdown shows at once;
+// the list is refreshed from the server in the background (see ensureDirectEmpCache_).
+let directEmpCache = (function () {
+  try { const c = JSON.parse(localStorage.getItem('vsrGoldEmpListCache_directEmpList') || 'null'); return (c && Array.isArray(c.employees)) ? c.employees : []; }
+  catch (e) { return []; }
+})();
+let __directEmpRefreshed_ = false;
 
 // v-fix (BRO: "chala dagara dropdown lo local cache use cheyadam ledu" —
 // Direct Action, Settings Access, Loyalty Edit Access, Loyalty All Cards
@@ -14306,8 +14312,23 @@ let __directEmpCachePromise = null;
 // (every existing call site that doesn't pass it keeps working exactly as
 // before).
 function ensureDirectEmpCache_(onInstant) {
-  if (directEmpCache.length > 0) { if (onInstant) onInstant(directEmpCache); return Promise.resolve(directEmpCache); }
+  if (directEmpCache.length > 0) {
+    if (onInstant) onInstant(directEmpCache);
+    // Browser copy shown instantly; refresh it once per page load in the background.
+    if (!__directEmpRefreshed_ && !__directEmpCachePromise) {
+      __directEmpRefreshed_ = true;
+      jsonpReliable({ page: 'directEmpListAPI' }).then(res => {
+        const emps = res && res.employees;
+        if (res && res.ok !== false && Array.isArray(emps) && emps.length) {
+          directEmpCache = emps;
+          try { localStorage.setItem('vsrGoldEmpListCache_directEmpList', JSON.stringify({ employees: emps, savedAt: Date.now() })); } catch (e) {}
+        }
+      }).catch(() => {});
+    }
+    return Promise.resolve(directEmpCache);
+  }
   if (__directEmpCachePromise) return __directEmpCachePromise;
+  __directEmpRefreshed_ = true;
   __directEmpCachePromise = loadEmpListWithCache('directEmpList',
     () => jsonpReliable({ page: 'directEmpListAPI' }),
     (employees, fromCache) => { directEmpCache = employees; if (fromCache && onInstant) onInstant(employees); }
@@ -26550,7 +26571,7 @@ async function saSubmit(scope) {
 async function slAdjAccess() {
   slOpenModal('<div class="loading"><span class="spinner"></span>Loading...</div>');
   try {
-    const [emps, acc] = await Promise.all([jsonpReliable({ page: 'getEmployees' }), slPost({ action: 'stockAdjustAccess', mode: 'list', role: 'ADMIN' })]);
+    const [emps, acc] = await Promise.all([ensureDirectEmpCache_().then(l => ({ employees: l })), slPost({ action: 'stockAdjustAccess', mode: 'list', role: 'ADMIN' })]);
     const ids = new Set(((acc && acc.ids) || []).map(String));
     const list = ((emps && emps.employees) || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
     slOpenModal('<div class="modal-title">👥 Stock Adjust — Employee access</div><div class="kd-note">Tick the employees who may use Stock Adjust. Only they will see it in their Stock Level.</div>' +
@@ -26601,7 +26622,7 @@ let lmList_ = [];
 async function leaveLimitsOpen_() {
   slOpenModal('<div class="loading"><span class="spinner"></span>Loading...</div>');
   try {
-    const emps = await jsonpReliable({ page: 'getEmployees' });
+    const emps = await ensureDirectEmpCache_().then(l => ({ employees: l }));
     lmList_ = ((emps && emps.employees) || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
     slOpenModal('<div class="modal-title">🗂️ Leave Types &amp; Limits</div>' +
       '<div class="kd-note">1) Tick the employees. 2) Tick the leave types allowed and type the limit per month (number of leave requests; blank = unlimited). 3) Save. When an employee has used the limit in a month, that leave type is blocked for the rest of the month.</div>' +
@@ -34576,21 +34597,20 @@ async function loadEmployeeWisePage() {
       sel.innerHTML = html;
       if (prevVal) sel.value = prevVal;
     };
-    if (directEmpCache.length > 0) {
-      buildEmpWiseOptions();
-    } else {
-      try {
-        await ensureDirectEmpCache_();
-        buildEmpWiseOptions();
-      } catch(e) { buildEmpWiseOptions(); /* still show whatever allLeaves alone can provide */ }
-    }
+    buildEmpWiseOptions();
+    ensureDirectEmpCache_(() => buildEmpWiseOptions()).then(() => buildEmpWiseOptions()).catch(() => {});
   }
 
+  // Balances: show the browser copy at once, refresh from the server, then redraw.
   if (empWiseBalanceCache.length === 0) {
-    try {
-      const res = await jsonpReliable({ page: 'allBalancesAPI', role: 'ADMIN' });
-      if (res.ok) empWiseBalanceCache = res.balances || [];
-    } catch(e) {}
+    try { const c = JSON.parse(localStorage.getItem('vsrEmpWiseBalances') || 'null'); if (c && Array.isArray(c.balances)) empWiseBalanceCache = c.balances; } catch (e) {}
+    jsonpReliable({ page: 'allBalancesAPI', role: 'ADMIN' }).then(res => {
+      if (res && res.ok) {
+        empWiseBalanceCache = res.balances || [];
+        try { localStorage.setItem('vsrEmpWiseBalances', JSON.stringify({ balances: empWiseBalanceCache, savedAt: Date.now() })); } catch (e) {}
+        try { renderEmployeeWiseProfile(); } catch (e) {}
+      }
+    }).catch(() => {});
   }
 
   renderEmployeeWiseProfile();
