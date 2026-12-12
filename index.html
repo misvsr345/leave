@@ -6473,7 +6473,13 @@ function logNotifHistory_(icon, html, type) {
     try { notifBadge_(); } catch (be) {}
   } catch (e) {}
 }
+// Clear also remembers the time it was pressed: entries the page pulls again from the backend history
+// (DSR, Loyalty, Golden Aura, Stock) that are older than that moment stay hidden, so they do not come back.
+function notifClearedAt_(who) { try { return +(localStorage.getItem('vsrNotifClearedAt_' + who) || 0); } catch (e) { return 0; } }
 function clearNotifHistory_() {
+  let who = 'emp';
+  try { const a = document.getElementById('adminApp'); if (a && a.classList.contains('active') && a.offsetParent !== null) who = 'admin'; } catch (e) {}
+  try { localStorage.setItem('vsrNotifClearedAt_' + who, String(Date.now())); } catch (e) {}
   try { localStorage.removeItem(NOTIF_HISTORY_KEY); } catch (e) {}
   // The bell's automatic alerts are part of the same Notifications page, so Clear removes them too.
   try { notifWrite_({ seen: Date.now(), items: [] }); notifBadge_(); } catch (e) {}
@@ -6573,15 +6579,17 @@ async function renderNotifHistoryPage_(who) {
     }
     return true;
   });
+  const clearedAt = notifClearedAt_(who);
+  const afterClear = arr => (arr || []).filter(n => !clearedAt || (+n.ts || 0) > clearedAt);
   if (who === 'emp') {
     list = list.filter(n => NOTIF_EMP_BACKEND_TYPES_.indexOf(n.type) === -1);
-    const quick = list.concat(_notifAlertRows_());
+    const quick = afterClear(list.concat(_notifAlertRows_()));
     _notifRenderGroupedTable_(box, quick);   // shown at once, no waiting
-    const hist = await Promise.race([_notifFetchHistoricalEmp_(), new Promise(r => setTimeout(() => r([]), 15000))]);
-    if (hist && hist.length) _notifRenderGroupedTable_(box, quick.concat(hist));
+    const hist = afterClear(await Promise.race([_notifFetchHistoricalEmp_(), new Promise(r => setTimeout(() => r([]), 15000))]));
+    if (hist.length && document.getElementById('notifHistoryPage-' + who) === box) _notifRenderGroupedTable_(box, quick.concat(hist));
     return;
   }
-  list = list.concat(_notifAlertRows_());
+  list = afterClear(list.concat(_notifAlertRows_()));
   _notifRenderGroupedTable_(box, list);
 }
 
