@@ -6574,10 +6574,12 @@ async function renderNotifHistoryPage_(who) {
     return true;
   });
   if (who === 'emp') {
-    box.innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
     list = list.filter(n => NOTIF_EMP_BACKEND_TYPES_.indexOf(n.type) === -1);
-    const hist = await _notifFetchHistoricalEmp_();
-    list = list.concat(hist);
+    const quick = list.concat(_notifAlertRows_());
+    _notifRenderGroupedTable_(box, quick);   // shown at once, no waiting
+    const hist = await Promise.race([_notifFetchHistoricalEmp_(), new Promise(r => setTimeout(() => r([]), 15000))]);
+    if (hist && hist.length) _notifRenderGroupedTable_(box, quick.concat(hist));
+    return;
   }
   list = list.concat(_notifAlertRows_());
   _notifRenderGroupedTable_(box, list);
@@ -6724,7 +6726,10 @@ async function _notifFetchHistoricalEmp_() {
 // HTML entry point needs touching. It no longer opens a modal; it navigates to the
 // full Notifications page instead (admin or employee, whichever role is active).
 function openNotifHistoryModal() {
-  (state.adminRole ? showAdminPage : showEmpPage)('notifications');
+  // Open in whichever app is on screen (a leftover admin role from an earlier login must not send an employee to the hidden admin page).
+  let adminOn = false;
+  try { const a = document.getElementById('adminApp'); adminOn = !!(a && a.classList.contains('active') && a.offsetParent !== null); } catch (e) {}
+  (adminOn ? showAdminPage : showEmpPage)('notifications');
 }
 function closeToastPopup_() {
   const overlay = document.getElementById('toastPopupOverlay');
@@ -9381,6 +9386,23 @@ function updateBackFabs(who, page) {
   if (homeFab) homeFab.classList.toggle('show', isSectionHome);
   if (sectionsFab) sectionsFab.classList.toggle('show', page !== 'modulepicker');
 }
+
+// Every page shows the floating Back (or Home on a section home) — also pages opened by any other route.
+(function vsrFabGuard_() {
+  function sync(sec) {
+    if (!sec || !sec.classList.contains('active') || !sec.id) return;
+    const who = sec.id.indexOf('admin-') === 0 ? 'admin' : (sec.id.indexOf('emp-') === 0 ? 'emp' : '');
+    if (!who) return;
+    const page = sec.id.substring(who.length + 1);
+    if (state['_currentPage_' + who] !== page) state['_currentPage_' + who] = page;
+    try { updateBackFabs(who, page); } catch (e) {}
+  }
+  function start() {
+    const obs = new MutationObserver(ms => ms.forEach(m => { if (m.target.classList && m.target.classList.contains('page-section')) sync(m.target); }));
+    document.querySelectorAll('.page-section').forEach(sec => obs.observe(sec, { attributes: true, attributeFilter: ['class'] }));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
 
 // v-fix (BRO: "back to leave ani vaddu, only back" — dropped the
 // section-specific "← Back to <Section>" label; always just "← Back" now.
