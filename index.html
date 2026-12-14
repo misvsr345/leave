@@ -48,14 +48,14 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<!-- v-add (BRO: "photo upload chesaka crop option suggest cheyali" — shared crop step for
+<!-- v-add (request — shared crop step for
      EVERY photo upload across the portal, so only the part of a photo actually needed
      (e.g. just a signature, not the whole surrounding paper) gets saved). -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 <style>
 :root {
-  /* v-fix (BRO: "defult color black and gold pettu" — portal's default
+  /* v-fix (request — portal's default
      look, before any theme is picked from the More menu, now matches the
      "gold" theme preset below (same luxury black + gold accent family)
      instead of the old purple default). */
@@ -90,7 +90,7 @@
   --navbar-h: 46px;
 }
 
-/* v-add (BRO: "file motha anni buttons ki edo oka animation pettu" — every
+/* v-add (request — every
    clickable button in the portal gets a consistent tap/press animation: a
    quick scale-down the instant it's pressed (touch or mouse), so every tap
    gives visible feedback, plus a small lift on hover for mouse users.
@@ -116,7 +116,7 @@ button:active:not(:disabled), [class*="btn"]:active:not(.disabled) {
   }
 }
 
-/* v-add (BRO: "anni buttons kuda different different animation ravali" —
+/* v-add (request —
    each major button family below gets its OWN distinct press animation
    (defined here as keyframes, applied next to each button class further
    down this stylesheet) instead of every button doing the same plain
@@ -336,7 +336,7 @@ body {
   text-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 .login-logo p { font-size: 11px; color: var(--text3); letter-spacing: 2px; text-transform: capitalize; margin-top: 4px; }
-/* v-add (BRO: "vsr connect ani portal chala dagara chupincahli. with hilite ga" — the portal's
+/* v-add (request — the portal's
    own name, "VSR Connect", highlighted everywhere it appears: login page, topbar, sidebar, and
    the home/module-picker header — distinct from "VSR GOLD" (the store name) sitting right next
    to it in each spot. */
@@ -368,7 +368,7 @@ body {
   background: linear-gradient(135deg, var(--gold2), var(--gold) 55%, #B8860B);
   color: #3a2a00; text-shadow: none; text-transform: none; white-space: nowrap;
 }
-/* v-fix (BRO: "3 sample bagundi kani vsr conect ki oka curved una box lo pettu" → "yelow board
+/* v-fix (request → "yelow board
    vaddu... other edo okati oppostite ga pettu" → "lopala color fill cheyaku" — login page's
    "VSR Connect" moved off the small gold-pill badge style onto a curved (rounded) outline box:
    no fill color inside (sits on the login card's own white background), just a gold border,
@@ -748,10 +748,10 @@ button.tb-chip:hover { background: rgba(255,255,255,0.28); }
 .back-fab-float.show { display: flex; }
 .back-fab-float:active { transform: scale(0.95); }
 .back-fab-float.dragging { cursor: grabbing; opacity: 0.85; transition: none; box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
-/* v-fix (BRO: "back button ki back kakunda, dots enduku" — the ⠿ drag-grip
+/* v-fix (request — the ⠿ drag-grip
    hint was confusing, not helpful; removed. The button still drags fine via
    press-and-hold, just without a visual hint in front of the text now. */
-/* v-add (BRO: "Section ni Home ga treat chei" — a floating Home button next to the
+/* v-add (request — a floating Home button next to the
    floating Back button, stacked just above it by default so neither overlaps the
    other regardless of each button's text width; both are independently
    drag-to-reposition (see initBackFabDrag_). */
@@ -760,7 +760,7 @@ button.tb-chip:hover { background: rgba(255,255,255,0.28); }
   background: linear-gradient(135deg, #1565C0, #0D47A1);
 }
 .sections-fab-top {
-  /* v-fix (BRO: "same home page lo home ani vastundi... useless" — this chip had
+  /* v-fix (request — this chip had
      display:flex hardcoded here, so the JS classList.toggle('show', ...) in
      updateBackFabs() never actually hid it — it showed on EVERY page, including
      the Home/modulepicker page itself where it's pointless). Hidden by default now,
@@ -780,7 +780,7 @@ button.tb-chip:hover { background: rgba(255,255,255,0.28); }
    guaranteed (see pptPageTransitionIn_ below — no longer random). */
 .pt-popin { animation: pptPopIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); transform-origin: center top; }
 @keyframes pptPopIn { 0% { transform: scale(0.85); opacity: 0; } 70% { transform: scale(1.02); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-/* v-fix (BRO: "side nundi page slide ainattu chei" — page now slides in from
+/* v-fix (request — page now slides in from
    the side instead of popping in from the center; see pptPageTransitionIn_
    below, switched from pt-popin to this. */
 .pt-slidein { animation: pptSlideIn 0.2s cubic-bezier(0.22, 0.68, 0.36, 1); }
@@ -923,7 +923,7 @@ button.tb-chip:hover { background: rgba(255,255,255,0.28); }
 .dh-mini-table-bordered { border-collapse: collapse; }
 .dh-mini-table-bordered tr:last-child td { border-bottom: 1px solid var(--border, #d8d8d8) !important; }
 .duty-section-bar { background: #1a1a2e; color: #fff; font-weight: 700; font-size: 11.5px; padding: 7px 10px; border-radius: 6px 6px 0 0; margin-top: 8px; }
-/* v-fix (BRO: "make this section look like a table" — the duty-assignment widget was
+/* v-fix (request — the duty-assignment widget was
    already a real <table> in the markup, but with no visible column
    dividers or a boxed outer edge it read as flat colored blocks rather
    than a table. This makes the grid actually visible: a border on every
@@ -1231,7 +1231,7 @@ select:disabled, input[type="date"]:disabled, input[type="month"]:disabled { opa
    its own text on one line (no wrapping) instead of stretching
    full-width and stacking vertically. */
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-/* v-fix (BRO: "Flag Number button chudu" — traced to the actual root
+/* v-fix (request — traced to the actual root
    cause rather than patching this one button): .btn-primary/.btn-
    secondary both default to width:100%, meant for a single standalone
    button. Inside .btn-row's flex layout, THREE such buttons (Submit /
@@ -1250,7 +1250,7 @@ select:disabled, input[type="date"]:disabled, input[type="month"]:disabled { opa
   flex: 0 1 auto; min-width: 0; white-space: nowrap;
   font-size: 12.5px; padding: 9px 12px;
 }
-/* v-fix (BRO: "buttns oke size lo pettu. hight and width oke laga undali" —
+/* v-fix (request —
    on the lead call-submit modal, Submit/Cancel/Flag this Number sized by
    their own text (the general .btn-row rule above) came out very
    different widths. Scoped to just this one row (not the global .btn-row
@@ -1389,7 +1389,7 @@ select:disabled, input[type="date"]:disabled, input[type="month"]:disabled { opa
 @keyframes newEntryPopIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @keyframes newEntryPopOut { from { transform: translateX(0); opacity: 1; max-height: 200px; } to { transform: translateX(40px); opacity: 0; max-height: 0; margin: 0; padding: 0; } }
 .new-entry-popup-card .new-entry-popup-hdr { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--purple, #4A0E8F); padding: 6px 10px 0; text-transform: capitalize; }
-/* v-fix (BRO: "notification box worst ga undi, table laga ravali" — the mail-digest
+/* v-fix (request — the mail-digest
    mini-table (_misDigestRowTable_*) that's dropped into this card is built for a
    ~520px-wide email, so at this popup's narrower width its own inline font-size/
    padding made it look cramped and lost its table shape. These rules only target
@@ -1454,7 +1454,7 @@ select:disabled, input[type="date"]:disabled, input[type="month"]:disabled { opa
    8. Settings — Employee Access / Admin Access
    9. Shared Today/Running Month/Custom Date bar (dateScopeBarHtml) — used by
       KPI Till Date, Walk-in Track, Leads Report, and anywhere else it's mounted */
-/* v-fix (BRO: "status filter line scroll avvatledu, modata option sagam vastundi" — justify-content:
+/* v-fix (request — justify-content:
    center on a horizontally-scrolling flex row clips/hides the start of the content behind the left
    edge with no way to scroll back to it (classic flex-center + overflow bug). flex-start keeps every
    button reachable and the first one never starts half cut off; when all buttons fit on screen there's
@@ -1641,30 +1641,30 @@ table.loy-detail td:first-child { font-weight:700; color:var(--text3); width:42%
    logo image itself is dark green — filter forces it to a near-black silhouette first (brightness(0)
    saturate(100%)) then tints that silhouette gold. Stays top-left via the existing .vcard-top flex
    layout — no structural change needed there. */
-/* v-fix (BRO: "logo raledu" — the global .vsr-logo-img rule sets mix-blend-mode:multiply, which
+/* v-fix (request — the global .vsr-logo-img rule sets mix-blend-mode:multiply, which
    works on the light login page but, multiplied onto this card's dark green background, renders the
    logo nearly invisible. Overridden to normal here only, so the gold-filtered logo actually shows. */
-/* v-fix (BRO: "logo size 350% penchu" — 42px -> 147px, i.e. 350% of the previous size. */
+/* v-fix (request — 42px -> 147px, i.e. 350% of the previous size. */
 .vcard-logo-mark { width: 147px; }
 .vcard-logo-mark::before { font-size: 52px; color: #e8c766; }
 .vcard-logo-mark .vsr-logo-img { width: 147px; height: auto; mix-blend-mode: normal; filter: brightness(0) saturate(100%) invert(75%) sepia(66%) saturate(461%) hue-rotate(358deg) brightness(97%) contrast(93%); }
 .vcard-type-block { text-align:right; display:flex; flex-direction:column; align-items:flex-end; }
-/* v-fix (BRO: "second image lo unnadata ni single line lo chei" — Card
+/* v-fix (request — Card
    type was two stacked lines (e.g. "SPARKLE" / "PLUS"); now rendered as
    one row instead, same two spans, just laid out side by side. */
 .vcard-type-line { display:flex; align-items:baseline; gap:4px; white-space:nowrap; }
 .vcard-type-line1 { font-size:14px; font-weight:bold; letter-spacing:0.5px; color:#f4ecd8; white-space:nowrap; }
 .vcard-type-line2 { font-size:17px; font-weight:bold; letter-spacing:0.5px; white-space:nowrap; }
-/* v-fix (BRO: "qr kuda 130% penchu" — holder box sized to the new (130% of 66px -> 86px) QR pixel
+/* v-fix (request — holder box sized to the new (130% of 66px -> 86px) QR pixel
    size below + its padding, box-sizing:border-box so the padding doesn't push it any wider than that. */
 .vcard-qr { margin-top:8px; width:92px; height:92px; box-sizing:border-box; background:#fff; padding:3px; border-radius:4px; }
 .vcard-bottom { display:flex; flex-direction:column; }
 .vcard-number { font-size:17px; letter-spacing:3px; font-weight:bold; margin-bottom:8px; }
 .vcard-bottom-row { display:flex; justify-content:space-between; align-items:flex-end; }
 .vcard-name { font-size:13px; font-weight:bold; letter-spacing:0.5px; max-width:210px; }
-/* v-fix (BRO: "same valid thru kuda single line lo vache laga chie" —
+/* v-fix (request —
    was 3 stacked lines (VALID / THRU / 10/29); now one line. */
-/* v-fix (BRO: "valid thru 2 lines chei, dani pakkana date veyyu" — "VALID"/"THRU" stacked on two
+/* v-fix (request — "VALID"/"THRU" stacked on two
    lines now, with the expiry date sitting beside that stacked label instead of after it inline. */
 .vcard-expiry { display:flex; align-items:center; gap:5px; font-size:9px; opacity:0.9; white-space:nowrap; }
 .vcard-expiry-label { text-align:right; line-height:1.15; }
@@ -1846,7 +1846,7 @@ table td, table th{border:1px solid var(--border,#E2D9EE);}
 .dsr-photo-btn{flex-shrink:0;padding:5px 12px;font-size:11px;font-weight:700;border:1.5px solid var(--purple-mid);border-radius:16px;background:var(--purple-bg);color:var(--purple);cursor:pointer;}
 .dsr-photo-btn:active{transform:scale(0.95);}
 
-/* v-add (BRO: "all popup lu table laga ravali" — label/value table used
+/* v-add (request — label/value table used
    inside every "Review Before Submitting" preview popup; see pvRows()).
    Same visual language as .dsr-items-table above (purple-bordered,
    zebra-striped) so every popup in the app now reads consistently. */
@@ -1907,7 +1907,7 @@ html, body { overflow-x: hidden; max-width: 100vw; }
   box-shadow: 0 0 0 3px var(--purple-bg);
 }
 
-/* v-fix (BRO: "all date pickers inka koni unnai richga ledu, avi kuda rich ga marchu" — every
+/* v-fix (request — every
    <input type="date"> in the portal now gets the same gold/purple-accented look the Multiple Day
    row above already had, not just that one spot. Same specificity as .form-row/.form-group/
    .uniform-input's own input rules, so being declared after them here is what makes this win for
@@ -2105,7 +2105,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
      LOGIN PAGE
 ══════════════════════════════════════ -->
 <div class="login-page" id="loginPage">
-  <!-- v-fix (BRO: "screen fit avaledu" — background image was painted on #loginPage itself,
+  <!-- v-fix (request — background image was painted on #loginPage itself,
        whose height grows with its content (card + address text), so the image stretched taller
        than one screen and needed scrolling to see all of it. This layer is pinned to the actual
        viewport (position:fixed, full width/height) instead, so it always covers exactly one
@@ -2139,7 +2139,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
       </div>
     </div>
 
-    <!-- v-fix (BRO: "employee/admin login button kinda address pettu, bayata undi" — moved
+    <!-- v-fix (request — moved
          below the choice buttons). Fetched from the backend's "Store Settings" sheet, never
          hardcoded. Only shown on the choice screen (same as the buttons above it) — not repeated
          again once a role's ID/Password form is open. -->
@@ -2701,7 +2701,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
       </div>
     </div>
 
-    <!-- v-add (BRO: "oka customer trend chudali ante emi cheyali" → "emp ki kuda
+    <!-- v-add (request → "emp ki kuda
          chupistunda" → "anni kanipinchali, kani strict ga undali — view-only, admin
          per-employee toggle, all customers" → later: "360 no toggle. andariki
          kanipinchali" — employee-side Customer 360°, same data as Admin's (Visits +
@@ -3349,7 +3349,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
           <div class="quick-action-btn" id="adminQALeaveLimits" onclick="leaveLimitsOpen_()"><span class="quick-action-icon">🗂️</span><div class="quick-action-label">Leave Types &amp; Limits</div><div class="quick-action-sub">Allowed types, Special limit / month</div></div>
           <div class="quick-action-btn" id="adminQADirect" onclick="showAdminPage('direct')"><span class="quick-action-icon">🎯</span><div class="quick-action-label">Direct Action</div><div class="quick-action-sub">Approve/Absent/Reject</div></div>
           <div class="quick-action-btn" id="adminQABlocked" onclick="showAdminPage('blocked')"><span class="quick-action-icon">🚫</span><div class="quick-action-label">Blocked Dates</div><div class="quick-action-sub">Dates &amp; weekdays</div></div>
-          <!-- v-fix (BRO: "More unna Absent List button ni Leave seciton lopala pettu. same ala unna vere vi kuda lopala pettu" — moved in from the "☰ More" grid; both are Leave-module items (the Absent report and the Apply-Leave page's Notices editor), not general admin tools) -->
+          <!-- v-fix (request — moved in from the "☰ More" grid; both are Leave-module items (the Absent report and the Apply-Leave page's Notices editor), not general admin tools) -->
           <div class="quick-action-btn" id="adminQAMonthlyAbsent" onclick="showAdminPage('monthly-absent')"><span class="quick-action-icon">📋</span><div class="quick-action-label">Monthly Absent Report</div><div class="quick-action-sub">Who, when — for salary deduction</div></div>
           <div class="quick-action-btn" id="adminQANotices" onclick="showAdminPage('notices')"><span class="quick-action-icon">📢</span><div class="quick-action-label">Notices</div><div class="quick-action-sub">Apply-Leave page message &amp; rules</div></div>
         </div>
@@ -3572,7 +3572,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
           <button onclick="runLoyaltySearch('admin')" style="flex-shrink:0;width:42px;height:42px;border:none;border-radius:var(--r2);background:linear-gradient(135deg, var(--purple), var(--purple-mid), var(--pink));color:#fff;font-size:16px;cursor:pointer;">🔍</button>
         </div>
       </div>
-      <!-- v-fix (BRO: "ila dual search box lu iste, naku confuse ga undi" — the
+      <!-- v-fix (request — the
            separate "Loyalty Card Edit Access" panel (employee dropdown + This
            Card Only/All Cards + its own Card Number box) is gone — it looked
            like a second search box. BRO: "no search chesi, aa no pakana, edit
@@ -3657,7 +3657,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
         </div>
         <div class="card">
           <div class="card-title">📅 Dates</div>
-          <!-- v-add (BRO: "Admin lo direct action lo kuda update chei" —
+          <!-- v-add (request —
                same Single Day/Multiple Day/Mixed Leave selector as the
                employee Apply Leave form). -->
           <div class="form-group">
@@ -4440,7 +4440,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
     </div>
     <div class="page-section" id="admin-dsr-daterange">
       <div class="section-hdr"><span class="section-title2">🗓️ DSR — Date to Date — All Employees</span></div>
-      <!-- v-fix (BRO: "Till Date DSR" and "Date to Date" same pani -
+      <!-- v-fix (request and "Date to Date" same pani -
            merge chesei" — these were two separate tiles/pages both
            calling the exact same backend (dsrDateRangeJSON) and
            rendering with the exact same dsrRangeResultHtml(); "Till
@@ -5078,7 +5078,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
         <option value="Visited - No Purchase">🚶 Visited - No Purchase</option>
         <option value="No Conversion Yet">❌ No Conversion Yet</option>
       </select>
-      <!-- v-fix (BRO: "running month option kuda add chei" — replaced the
+      <!-- v-fix (request — replaced the
            plain From/To date pair with the SAME shared Today/Running
            Month/Custom Date bar used everywhere else in the portal
            (KPI Till-Date, Walk-in Track, Leads Report, Loyalty), instead
@@ -5971,7 +5971,7 @@ function toYMD(dateObj) {
   return y + '-' + m + '-' + d;
 }
 
-// v-add (BRO: "portal lo login ayyaka wel come board vaste baguntundi" /
+// v-add (request /
 // "pop up ravali annanu kada" — a Welcome pop-up shown right after a
 // successful login, Employee and Admin both, with a time-of-day greeting +
 // today's date. Pure client-side, no backend call — just the device's own
@@ -6002,7 +6002,7 @@ function wbShowWelcomePopup_(name) {
   modal.classList.remove('wb-closing');
   openModal('wbWelcomeModal');
   clearTimeout(wbAutoCloseTimer_);
-  wbAutoCloseTimer_ = setTimeout(wbCloseWelcomePopup_, 10000); // v-fix (BRO: "atlist 10 second ravali") — visible ~10s, then auto-shrinks closed; Continue still closes it early any time before that
+  wbAutoCloseTimer_ = setTimeout(wbCloseWelcomePopup_, 10000); // v-fix (request) — visible ~10s, then auto-shrinks closed; Continue still closes it early any time before that
 }
 function wbCloseWelcomePopup_() {
   clearTimeout(wbAutoCloseTimer_);
@@ -6047,7 +6047,7 @@ async function checkEmpMissingDsrPopup() {
     if (!res || !res.rows || !res.rows.length) return;
     const row = res.rows[0];
     const perDate = row.perDate || {};
-    // v-fix (BRO: "popup ravadam leydu" — the missing-cell check here was
+    // v-fix (request — the missing-cell check here was
     // guessed wrong; the sheet actually marks a missing date as "M:<n>"
     // (same convention the working Admin "DSR Missing" dashboard already
     // uses via showDsrMissingDetail's missEntries filter above) — anything
@@ -6110,7 +6110,7 @@ function dateScopeBarHtml(scopeId, opts) {
   // which modes a given page enables (allTime or not).
   const btn = (mode, label, icon) =>
     `<button class="filter-btn${mode === defaultMode ? ' active' : ''}" data-mode="${mode}" onclick="setDateScope('${scopeId}',this,'${mode}')">${icon} ${label}</button>`;
-  // v-add (BRO: "today ikada waste, endukante use ledu" — on Conversion
+  // v-add (request — on Conversion
   // Tracking specifically, a call made TODAY hasn't had time to produce
   // a 30-day-window visit yet, so "Today" as a quick filter here is
   // structurally never useful, unlike on KPI/DSR where it means
@@ -6243,7 +6243,7 @@ function escHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-// v-add (BRO: "all data proper case lo matrame kani pinchali... VSR GOLD ekkada unna capital undali" —
+// v-add (request —
 // display-only Title Case for names/products/addresses/remarks/counters, wherever staff may have typed
 // ALL CAPS or all-lowercase. NEVER apply this to Tag No, IDs, dates, numbers, emails, or URLs — those
 // stay exactly as stored. "VSR GOLD" itself always stays full-caps even after title-casing.
@@ -6252,13 +6252,13 @@ function properCase(s) {
   const t = String(s).toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
   return t.replace(/\bVsr\s+Gold\b/gi, 'VSR GOLD');
 }
-// v-add (BRO: "need unna dagara contact symbol ravali" — a 📞 prefix wherever a phone/mobile/contact
+// v-add (request — a 📞 prefix wherever a phone/mobile/contact
 // number is DISPLAYED to the user; never added to the stored value itself).
 function fmtPhone(p) {
   const v = String(p == null ? '' : p).trim();
   return v ? '📞 ' + v : v;
 }
-// v-fix (BRO: "size rakunda, ila vastundi emiti" — a Bangle/Ring Size (or Length) cell that Google
+// v-fix (request — a Bangle/Ring Size (or Length) cell that Google
 // Sheets auto-converted into a date (e.g. typing "5/1" got read as 1-May) comes back from the backend
 // as a full ISO date-time string ("2026-05-01T18:30:00.000Z") instead of the size that was meant —
 // showing that raw string is more confusing than showing nothing, so it's blanked wherever displayed.
@@ -6311,7 +6311,7 @@ function formatLeaveMode(mode, halfDay) {
   return m;
 }
 
-// v-add (BRO: "ee place lo day count kanipincahli. one day aite 1 day, half day aite 0.5 day ani hilite"):
+// v-add (request):
 // each per-date leave card shows THAT date's own count — 1 day (purple chip) or 0.5 day (orange chip).
 // A multi-day leave that carries a half day = full days first, the LAST date is the half day
 // (same rule as the backend's calculateLeaveDays: (n-1) + 0.5).
@@ -6346,7 +6346,7 @@ function fmtNum(n) {
   return (Math.round(v * 100) / 100).toString();
 }
 
-// v-add (BRO: "all popup lu table laga ravali. text laga vadu" — every
+// v-add (request — every
 // "Review Before Submitting" preview popup (Leave, Admin Direct Leave,
 // Loyalty Card, Golden Aura, DSR) used to lay its details out as flowing
 // prose lines (icon + inline text wrapped in a sentence) — now built as a
@@ -6498,7 +6498,7 @@ function _notifHistorySave_(list) {
 function logNotifHistory_(icon, html, type) {
   try {
     const list = _notifHistoryLoad_();
-    // v-add (BRO: "cache lo save avali kani aa login ki related data matrame chupinchali" —
+    // v-add (request —
     // NOTIF_HISTORY_KEY is ONE shared localStorage list for the whole device/browser (admin and
     // employee both write into it on the same device), so every entry is now tagged with which
     // login wrote it, and renderNotifHistoryPage_ below filters by it on top of its old type-based
@@ -6984,7 +6984,7 @@ window.__autoPopupQueue_ = [];
 window.__minPopups_ = []; // minimized popups waiting in the tray: { el, openCls, label }
 const AUTO_POPUP_SKIP_IDS_ = ['wbWelcomeModal'];
 function _anyModalOpen_() { return !!document.querySelector('.modal-overlay.show, .loy-img-modal.open'); }
-// v-add (BRO: "pop up only home page lo unnapudu matrame ravali ... ekkada unna vachestundi" —
+// v-add (request —
 // auto popups now appear ONLY while the person is on the Home (module picker) page and no
 // other modal is open; anywhere else they wait in the queue until they come back Home.)
 function _onHomePage_() {
@@ -7130,7 +7130,7 @@ function _renderTray_() {
     row.onclick = function () { _restoreMinPopup_(parseInt(row.getAttribute('data-i'), 10)); };
   });
 }
-// v-add (BRO: "chip lo pop up chudakunda undipote, madhyana reminder cheyali"): while popups sit unseen
+// v-add (request): while popups sit unseen
 // in the tray, every 10 minutes (only on Home, with nothing open) pulse the chip + show a short toast.
 setInterval(function () {
   try {
@@ -7348,7 +7348,7 @@ document.addEventListener('click', (e) => {
   if (!e.target.closest('.tb-more-wrap')) closeAllMoreMenus();
 });
 
-// v-add (BRO: "portal sync button ela reload cheyali" — the topbar 🔄 should resync every offline
+// v-add (request — the topbar 🔄 should resync every offline
 // reference cache this portal uses, not just Leave/Dashboard data): the Stock Tag Cache (Stock
 // Entry's duplicate check + DSR/Outlet Issue's tag lookup, both offline-capable — see the Stock Tag
 // Cache block above), the DSR entry form's own Gold/Silver/Diamond product-name list, and Stock
@@ -7587,7 +7587,7 @@ function setLock(key, val) { state.actionLock[key] = val; }
 // ══════════════════════════════════════
 // SESSION PERSISTENCE — stay logged in across reloads until Logout
 // ══════════════════════════════════════
-// v-fix (BRO: "refresh button" / a real browser-or-PWA refresh was always
+// v-fix (request / a real browser-or-PWA refresh was always
 // dumping the user back on the main landing page — restoreSession() used to
 // unconditionally call showEmpPage('modulepicker')/showAdminPage('modulepicker')
 // on every reload, no matter which page was actually open. These two helpers
@@ -7745,7 +7745,7 @@ function applyStoreLogo_(url) {
       img = document.createElement('img');
       img.className = 'vsr-logo-img';
       img.alt = COMPANY_NAME;
-      // v-fix (BRO: "logo sariga radam ledu" — if this particular src ever still fails to load
+      // v-fix (request — if this particular src ever still fails to load
       // (a bad cached URL, a one-off network hiccup), fall back to the plain ✦ emblem instead of
       // leaving a broken-image icon on screen.
       img.onerror = () => { el.classList.remove('has-logo'); img.remove(); };
@@ -7771,7 +7771,7 @@ new MutationObserver(muts => {
 function renderLoginStoreInfo_(s) {
   const box = document.getElementById('loginStoreInfo');
   if (!box) return;
-  // v-fix (BRO: "address lo unna vsr gold remove chei" — the big "VSR GOLD" title is already
+  // v-fix (request — the big "VSR GOLD" title is already
   // shown above in the logo block, so repeating it as a bold line here was redundant).
   const lines = [];
   if (s.address) lines.push(escHtml(s.address));
@@ -7788,7 +7788,7 @@ function applyStoreSettingsToUI_(s) {
   storeSettingsCache = s;
   COMPANY_NAME = (s.storeName && s.storeName.trim()) ? s.storeName.trim() : 'VSR GOLD';
   applyCompanyNameToStaticText_();
-  // v-fix (BRO: "logo sariga radam ledu, chala dagara" — prefer the backend's logoDataUri (the
+  // v-fix (request — prefer the backend's logoDataUri (the
   // logo's actual bytes, read server-side, nothing hotlinked) over logoUrl (Drive's public
   // thumbnail endpoint, which is what was flaky in the first place). logoUrl stays only as a
   // last-resort fallback if logoDataUri isn't present (e.g. an older cached settings object).
@@ -7960,7 +7960,7 @@ function onStoreBgFileChosen(inputEl) {
   if (expiry && expiry < todayYmd_()) { toast('Expiry date must be today or later', 'error'); inputEl.value = ''; return; }
   const statusEl = document.getElementById('storeBgUploadStatus');
   if (statusEl) { statusEl.textContent = 'Preparing image...'; statusEl.style.color = 'var(--text3)'; }
-  // v-fix (BRO: "background photo upload avvadam ledu") — phone photos are 3-10 MB; sent as raw
+  // v-fix (request) — phone photos are 3-10 MB; sent as raw
   // base64 to Apps Script that is slow/too big and hit the timeout. Shrink + compress in the browser
   // first (max 1920px, JPEG) so the upload is a few hundred KB and goes through reliably.
   (async () => {
@@ -8003,7 +8003,7 @@ function onStoreBgFileChosen(inputEl) {
   })();
 }
 
-// v-add (BRO: "photo upload ayyaka, expiry date fix chese laga undali") — sets/changes the
+// v-add (request) — sets/changes the
 // expiry date for the CURRENT background image on its own, without needing to re-upload the
 // photo. Works any time there's an image saved — right after upload, or days later.
 async function onSaveBgExpiry_() {
@@ -8185,7 +8185,7 @@ async function empLogin() {
         state.empName = res.name || empId;
         state.empDept = clean(res.department);
         try {
-          // v-fix (BRO: "Not logged in — employee name/email missing" on
+          // v-fix (request on
           // Loyalty Card submit even though the email WAS present in the
           // sheet, and the name DID show correctly — root cause was this
           // call using jsonp() (ONE attempt, 25s timeout, no retry) instead
@@ -8206,7 +8206,7 @@ async function empLogin() {
           }
         } catch(de) { /* non-fatal */ }
         state.__loginKind = 'emp';
-        // v-add (BRO: "okka id, okka dagara matarame same time lo open chyeli" — this token is this
+        // v-add (request — this token is this
         // device's "proof" that it's the current active session for this Emp ID; a later login
         // elsewhere with the same ID overwrites it server-side, and the periodic check below
         // (checkSessionLoop_) is what notices that and logs THIS device out.
@@ -8242,9 +8242,9 @@ async function empLogin() {
         checkDutyAssignmentPopup_(false);
         checkStockPopups_();
         checkEmpKpiPopup_();
-        // v-fix (BRO: "madhyana vastunna welcome mis executive green color lo vastundi kada, adi vaddu" —
+        // v-fix (request —
         // removed the duplicate green "Welcome, ..." toast here; the wbWelcomeModal popup already shows it.
-        // v-fix (BRO: "if Malleswara has a pending DSR queued on a device, does it sync when Liza logs in on that same device?" — answer was no, login wasn't one of
+        // v-fix (request — answer was no, login wasn't one of
         // the trigger points): a shared device passing between employees
         // is exactly when a leftover pending item from the PREVIOUS
         // employee's session is most likely to sit forgotten — nobody
@@ -8299,7 +8299,7 @@ async function adminLogin() {
         // should be unrestricted. Conflating those two was the mistake.
         state.isRestrictedAdmin = roleUp.indexOf('MIS') === -1;
         state.__loginKind = 'admin';
-        // v-add (BRO: "okka id, okka dagara matarame same time lo open chyeli" — same one-active-
+        // v-add (request — same one-active-
         // session mechanism as empLogin above, for Admin/MIS logins too.
         state.sessionToken = res.sessionToken || '';
         state.pwdFp = res.pwdFp || ''; state.loginDay = ymdLocal_(); lastPwdVerifyAt_ = Date.now();
@@ -8339,7 +8339,7 @@ async function adminLogin() {
         // Never shown to Store Manager or any other admin role.
         if (roleUp.indexOf('MIS') > -1) checkMISPendingLeavePopup();
         startNewEntryPopupPolling();
-        // v-fix (BRO: "madhyana vastunna welcome mis executive green color lo vastundi kada, adi vaddu" —
+        // v-fix (request —
         // removed the duplicate green "Welcome, ..." toast here; the wbWelcomeModal popup already shows it.
         // v-fix: same reasoning as empLogin above — a fresh admin login is
         // also a good moment to sweep up anything left pending on this
@@ -8439,12 +8439,12 @@ function logout(who, reason) {
   clearSession();
   stopIdleTimer();
   document.getElementById('loginPage').style.display = 'flex';
-  // v-fix (BRO: "logout chesaka modati page ki ravali, emp id pw page ki vastundi" —
+  // v-fix (request —
   // logout only re-showed the login page shell; whichever role form was last open stayed
   // open underneath it. Explicitly reset back to the Employee/Admin choice screen.
   backToLoginChoice();
   if (loginFrontBoxHidden_) toggleLoginFrontBox_(); // also undo a hidden front box, if left that way
-  // v-fix (BRO: "login page lo back or home button deniki useless" — updateBackFabs()
+  // v-fix (request — updateBackFabs()
   // only ever runs inside showEmpPage/showAdminPage, so on logout the floating Back/Home
   // fabs (and the topbar Home chips) stayed visible from whatever page was open right
   // before logging out, floating uselessly over the login screen). Explicitly hidden here.
@@ -8452,7 +8452,7 @@ function logout(who, reason) {
     const el = document.getElementById(id);
     if (el) el.classList.remove('show');
   });
-  // v-add (BRO: "okka id, okka dagara matarame same time lo open chyeli" — the session-elsewhere
+  // v-add (request — the session-elsewhere
   // check below passes an explicit reason here instead of the generic message, so the person
   // actually understands why they were logged out rather than just landing back on the login page.
   toast(reason || 'Logged out successfully', reason ? 'error' : 'info');
@@ -9090,7 +9090,7 @@ async function checkSessionLoop_() {
     } else if (res && res.ok && res.valid === false && res.reason === 'inactive') {
       logout(state.__loginKind, 'Network issue. Please try again later.');
     } else if (res && res.ok && res.valid === false) {
-      // v-fix (BRO: "2 divice lo matrame same id tho login ki avali" — up to 2 devices can be
+      // v-fix (request — up to 2 devices can be
       // active at once now, so THIS device only gets logged out when a 3rd device has taken its
       // slot; res.device names whichever device(s) are now active, using the real phone model
       // (see getDeviceInfo) instead of a generic "Android".
@@ -9101,7 +9101,7 @@ async function checkSessionLoop_() {
   finally { SESSION_CHECK_IN_FLIGHT = false; }
 }
 setInterval(checkSessionLoop_, 8000);
-// v-fix (BRO: "okesari admin login 2 device lo login aindi" — when a phone's screen is locked
+// v-fix (request — when a phone's screen is locked
 // or the browser tab is in the background, mobile browsers pause setInterval timers, so the
 // old device's 8-second check simply stops running and never notices it got replaced until
 // it's reopened. Firing an immediate check the instant the tab/app becomes visible or gets
@@ -9115,7 +9115,7 @@ window.addEventListener('focus', checkSessionLoop_);
 // number of minutes is a central setting (MIS/Director → Settings → Auto-
 // Logout Timer), not hardcoded — see loadIdleTimeoutSetting_() below, which
 // fetches it at app start and overwrites this default.
-// v-add (BRO: "direct 5 or 10 kakunda toggle systme pedite autunda")
+// v-add (request)
 // ══════════════════════════════════════
 let IDLE_TIMEOUT_MS = 5 * 60 * 1000; // default 5 minutes until the saved setting loads
 let idleTimer = null;
@@ -9306,7 +9306,7 @@ const SECTION_LABEL_MAP = {
   dashboard: 'Leave', pending: 'Leave', allleaves: 'Leave', acalendar: 'Leave',
   balance: 'Leave', empwise: 'Leave', events: 'Leave', availability: 'Leave',
   direct: 'Leave', notices: 'Leave', blocked: 'Leave', rules: 'Leave',
-  // v-fix (BRO: "back button sariga wiring ledu, check chei" — these tiles
+  // v-fix (request — these tiles
   // live INSIDE a section's own grid (DSR: Extra DSR Check/Duplicate Tag No/
   // Outlet Issue/Return-Damage-Repair/Tag Search; KPI: KPI Trend; Leave:
   // Monthly Absent Report; Leads: Customer Events/Flagged Numbers) but had
@@ -9485,7 +9485,7 @@ function updateBackFabs(who, page) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
-// v-fix (BRO: "back to leave ani vaddu, only back" — dropped the
+// v-fix (request — dropped the
 // section-specific "← Back to <Section>" label; always just "← Back" now.
 function backLabelFor(page) {
   return '← Back';
@@ -9518,7 +9518,7 @@ function goHomeSmart(who) {
   (who === 'admin' ? showAdminPage : showEmpPage)('modulepicker');
 }
 
-// v-fix (BRO: "ivi rendu pettu. adi okasari, idi okasari animation avali" —
+// v-fix (request —
 // BOTH Pop In (zoom-bounce, like the welcome popup) and Slide In (from the
 // side) are used now, ALTERNATING every page open — one, then the other,
 // then back to the first, and so on — not random, a strict turn-by-turn
@@ -9544,7 +9544,7 @@ function showEmpPage(page, opts) {
 function showEmpPageCore_(page, opts) {
   opts = opts || {};
   if (page === 'dsr-tagsearch' && !window.__dsrRrOpening) { try { dsrRrClear('emp'); } catch (e) {} }
-  // v-fix (BRO: "home page idi undi. section button lu ravadam leledu" — after the sidebar
+  // v-fix (request — after the sidebar
   // was removed so desktop renders exactly like mobile, this old redirect was left behind: it
   // used to skip modulepicker on desktop because the (now-removed) CSS used to hide
   // #emp-modulepicker there, forcing desktop straight onto the Profile page, which has no
@@ -10756,7 +10756,7 @@ function sciRestrictedPopup_(proceed) {
   w.style.cssText = 'position:fixed;inset:0;z-index:100060;background:rgba(20,10,40,.6);display:flex;align-items:center;justify-content:center;padding:16px;';
   w.innerHTML = '<div class="modal-box" style="max-width:380px;">'
     + '<div class="modal-title">📍 Location</div>'
-    + '<div style="font-size:12.5px;line-height:1.55;">ఈ page ఇప్పుడు తెరవడం సాధ్యం కాదు.<br><span style="opacity:.8">This page cannot be opened right now.</span></div>'
+    + '<div style="font-size:12.5px;line-height:1.55;">This page cannot be opened right now.</div>'
     + '<div style="display:flex;gap:8px;justify-content:center;margin-top:10px;"><button class="btn-sm" onclick="document.getElementById(\'sciLocWarn\').remove()">✕ Close</button><button class="btn-sm btn-primary" id="sciLocWarnTry">🔄 Try Again</button></div></div>';
   document.body.appendChild(w);
   document.getElementById('sciLocWarnTry').onclick = () => {
@@ -11398,7 +11398,7 @@ function leaveShowPreview(d) {
   // single-segment application's preview is completely unchanged.
   const segsForPreview = d.isMultiSegment ? JSON.parse(d.segments) : [{ startDate: d.startDate, endDate: d.endDate, leaveMode: d.leaveMode, halfDay: d.halfDay }];
   const totalDays = segsForPreview.reduce((sum, s) => sum + (s.leaveMode === 'Half Day' ? 0.5 : (Math.round((new Date(s.endDate) - new Date(s.startDate)) / 86400000) + 1)), 0);
-  // v-fix (BRO: "all popup lu table laga ravali") — table rows instead of
+  // v-fix (request) — table rows instead of
   // the old prose lines; each date segment gets its own "Dates" row so a
   // Multi-Segment leave still shows every range, just as table rows now.
   const segTableRows = segsForPreview.map((s, i) => {
@@ -12823,7 +12823,7 @@ function showLeaveResultPopup(res) {
     ['Days', res.days != null ? fmtNum(res.days) : '—'],
     ['Balance', res.balance != null ? fmtNum(res.balance) : '—']
   ];
-  // v-fix (BRO: "all popup lu table laga ravali") — real table instead of
+  // v-fix (request) — real table instead of
   // the old flex-row zebra list.
   document.getElementById('leaveResultDetails').innerHTML = `<table class="pv-table"><tbody>${pvRows(rows)}</tbody></table>`;
 
@@ -12841,7 +12841,7 @@ function showCongratsPopup_(opts) {
   document.getElementById('congratsTitle').textContent = opts.title || 'Submitted Successfully';
   document.getElementById('congratsMsg').innerHTML = opts.msg || '';
   const rows = opts.details || [];
-  // v-fix (BRO: "all popup lu table laga ravali") — real table instead of
+  // v-fix (request) — real table instead of
   // the old flex-row zebra list (this is the shared success popup for
   // DSR/Loyalty/Golden Aura/Leave/etc, so this one change covers all of
   // them at once).
@@ -12998,7 +12998,7 @@ async function confirmSubmitLeave() {
       }
     } catch(e) {
       if (!navigator.onLine) {
-        // v-fix (BRO: "all form ki apply chei" — connection dropped mid-
+        // v-fix (request — connection dropped mid-
         // request; queue it offline (same as the pre-submit check above)
         // instead of just erroring out, unless it's a Mixed/multi-date
         // leave (not safe to blind-replay from a queue — see comment above).
@@ -13118,7 +13118,7 @@ async function findSubmittedLeaveQuiet(segData, attemptsLeft) {
 // message or having to go check the sheet.
 function showMultiSegmentResultPopup(res) {
   const segs = res.segments || [];
-  // v-fix (BRO: "all popup lu table laga ravali") — table rows instead of
+  // v-fix (request) — table rows instead of
   // the old prose lines.
   const rows = segs.map(s => {
     const dateLabel = fmtDMY(s.startDate) + (s.halfDay ? ' (' + s.leaveMode + ' — ' + s.halfDay + ')' : ' — ' + s.leaveMode);
@@ -13205,14 +13205,14 @@ function updateConnStatus() {
   });
   const syncBtn = document.getElementById('syncNowBtn');
   const syncBtnAdmin = document.getElementById('syncNowBtnAdmin');
-  // v-fix (BRO: "DSR data was saved offline but never reached the sheet — where is the Sync button?" — found the Admin topbar never had a
+  // v-fix (request — found the Admin topbar never had a
   // Sync button at all, only the Employee one did): if a DSR/Loyalty/
   // Golden Aura entry gets queued offline while logged in as Admin,
   // there was literally nowhere on that screen to trigger a manual sync
   // — the queued data was safe (it auto-flushes on reconnect/next page
   // load regardless), but Admin had no visible way to check or force it.
   // Both topbars now show the identical Sync pill.
-  // v-fix (BRO: "this should ALWAYS be visible — if data exists show it as synced, otherwise show that there's no data" — after losing a real DSR entry to
+  // v-fix (request — after losing a real DSR entry to
   // a bug that failed silently): hiding this pill entirely whenever
   // nothing's pending meant there was NO visible confirmation that
   // everything actually made it to the sheet — someone would only ever
@@ -13337,7 +13337,7 @@ setInterval(() => { try { checkMyDsrPhotoPending_(); } catch (e) {} }, 300000);
 // left open all day doesn't spam this on top of the once-per-login check above.
 setInterval(() => { try { checkMyPendingAoAlerts_(); } catch (e) {} }, 10800000);
 setInterval(() => { try { if (state.adminRole) checkPendingPermSetup_(); } catch (e) {} }, 10800000);
-// v-add (BRO: "every 6hr ki okasari" — checkAdminAlertReminder_ itself only
+// v-add (request — checkAdminAlertReminder_ itself only
 // ever actually pops the reminder up once per 6-hour window (tracked in
 // localStorage) and is a no-op for a non-MIS/Director admin or when
 // offline; this just re-checks every 30 minutes while an admin session
@@ -13364,7 +13364,7 @@ setInterval(() => { try { checkAdminAlertReminder_(); } catch (e) {} try { check
 // ADMIN SIDE — the alert card's own employee dropdown (independent of the
 // Access panel's "Select Employee" above). Caches like every other
 // employee dropdown in Settings (loadEmpListWithCache).
-// v-fix (BRO: "chala dagara dropdown lo local cache use cheyadam ledu") —
+// v-fix (request) —
 // shares directEmpCache instead of its own 'empAlertTargetEmpList' cache key.
 function empAlertEmpListEnsure_() {
   const sel = document.getElementById('empAlertTargetEmp');
@@ -13846,7 +13846,7 @@ function showAoPendingAlertPopup_(items) {
   document.body.appendChild(div);
 }
 
-// v-add (BRO: "emp ki edit opiotn open unte pop ravali" — admin turning
+// v-add (request — admin turning
 // on "Edit Allowed" for one of this employee's cards should pop up on
 // its own, not wait for the employee to happen to open Search or My
 // Cards). Same recurring-popup pattern as checkMyActiveAlerts_ above:
@@ -14023,13 +14023,13 @@ function initFloatFabDrag_(ids, posKey) {
   });
 }
 initFloatFabDrag_(['empBackFab', 'adminBackFab'], 'vsrBackFabPos');
-// v-add (BRO: "section ni home ga treat chei" — the floating Home fab is
+// v-add (request — the floating Home fab is
 // draggable too, independently of Back, with its own remembered spot.
 initFloatFabDrag_(['empHomeFab', 'adminHomeFab'], 'vsrHomeFabPos');
 
 // ══════════════════════════════════════
 // OFFLINE PENDING ITEMS VIEWER — "More" → "🔄 Sync Offline Data"
-// v-add (BRO: "if saved offline, the box should show exactly what data was saved" —
+// v-add (request —
 // up to now the only visible signal was a bare count on the Sync pill,
 // "📤 Sync (3)" — no way to see WHAT those 3 things actually were before
 // syncing. This builds that visibility: a plain-language description of
@@ -14230,7 +14230,7 @@ async function flushOfflineQueue() {
       try {
         const res = await jsonp(Object.assign({}, item.data));
         if(!(res && res.status && res.status !== 'Error')) {
-          // v-add (BRO: "fail aina ventane notification mis ki ravali" —
+          // v-add (request —
           // same permanent-vs-transient split as DSR's flush: the server
           // actually answered and said no (res is truthy, status 'Error')
           // → genuine rejection, notify MIS right away (live popup, ~25s
@@ -14300,7 +14300,7 @@ function saveQueueGeneric(key, q) {
 // network — so this works exactly when it's needed most (no connection at all), and
 // gives a human-readable backup even in the one scenario localStorage itself could
 // somehow be lost (device storage wiped, browser data cleared, etc).
-// v-add (BRO: "all form ki apply chei" — generalized the DSR-only canvas
+// v-add (request — generalized the DSR-only canvas
 // renderer above into one shared helper every offline form now calls, so
 // Loyalty/Golden Aura/Leave/Stock get the exact same "download a PNG
 // receipt the moment it's saved offline" safety net DSR already had,
@@ -14366,7 +14366,7 @@ function _dsrOfflineBackupImage_(rows, who, action, savedAt) {
   } catch (e) { /* backup image is a best-effort safety net — must never block the actual offline save */ return ''; }
 }
 
-// v-add (BRO: "all form ki apply chei" — Leave Apply's offline backup receipt.
+// v-add (request — Leave Apply's offline backup receipt.
 function _leaveOfflineBackupImage_(data, savedAt) {
   try {
     const lines = [];
@@ -14392,7 +14392,7 @@ function _leaveOfflineBackupImage_(data, savedAt) {
   } catch (e) { return ''; }
 }
 
-// v-add (BRO: "all form ki apply chei" — Loyalty Card's offline backup receipt.
+// v-add (request — Loyalty Card's offline backup receipt.
 // Photos themselves aren't drawn into the image (they're already safe inside
 // the queued payload itself) — this is just the human-readable text fallback
 // for the one scenario that payload could somehow be lost too.
@@ -14415,7 +14415,7 @@ function _loyaltyOfflineBackupImage_(payload, savedAt) {
   } catch (e) { return ''; }
 }
 
-// v-add (BRO: "all form ki apply chei" — Golden Aura's offline backup receipt.
+// v-add (request — Golden Aura's offline backup receipt.
 function _goldenAuraOfflineBackupImage_(payload, who, savedAt) {
   try {
     const lines = [];
@@ -14432,7 +14432,7 @@ function _goldenAuraOfflineBackupImage_(payload, who, savedAt) {
   } catch (e) { return ''; }
 }
 
-// v-add (BRO: "all form ki apply chei" — Lead Call Log's offline backup receipt.
+// v-add (request — Lead Call Log's offline backup receipt.
 function _leadCallOfflineBackupImage_(payload, savedAt) {
   try {
     const lines = [];
@@ -14450,7 +14450,7 @@ function _leadCallOfflineBackupImage_(payload, savedAt) {
   } catch (e) { return ''; }
 }
 
-// v-add (BRO: "all form ki apply chei" — Stock Entry's offline backup receipt.
+// v-add (request — Stock Entry's offline backup receipt.
 function _stockOfflineBackupImage_(payload, header, savedAt) {
   try {
     const rows = (payload && payload.rows) || [];
@@ -14541,7 +14541,7 @@ function submitDsrOffline(rows, idemKey, who, reason) {
 // item is removed from the persisted queue the moment it's *claimed*
 // for sending (not only after success), so even a flush that somehow
 // still overlaps this one no longer sees an already-claimed item.
-// v-add (BRO: "fail ainavi notification lo ravali" — a DSR/Outlet Issue/
+// v-add (request — a DSR/Outlet Issue/
 // Return-Damage-Repair item stuck in the offline queue used to retry
 // completely silently forever, with zero visibility if it kept failing
 // (bad data, duplicate, server rejecting it, etc). This never removes the
@@ -14551,7 +14551,7 @@ function submitDsrOffline(rows, idemKey, who, reason) {
 // time a given item fails, so it doesn't keep spamming the same alert on
 // every retry cycle, while the item itself keeps quietly retrying in the
 // background for as long as it takes.
-// v-fix (BRO: "perment fail aithe, daniki tag name ivali. perment mail kavali" —
+// v-fix (request —
 // distinguishes a genuine PERMANENT fail (the server actually responded, and said
 // "not success" — the data reached the backend and was rejected) from a plain
 // transient one (network/timeout — the server never even replied, worth quietly
@@ -14730,7 +14730,7 @@ async function flushDsrOfflineQueue() {
         // back online. idemKey makes this safe even if it turns out the
         // original attempt actually DID reach the server before dropping.
         const resp = await _fetchWithTimeout(DSR_GAS_URL, { method: 'POST', body: JSON.stringify({ action: item.action, rows: item.rows, idemKey: item.idemKey }) }, 60000);
-        // v-fix (BRO: "nothing appeared in the console" — the catch block below
+        // v-fix (request — the catch block below
         // and this "not success" branch used to fail completely silently,
         // with no console output at all, making live debugging impossible
         // from DevTools. Every failure path now logs exactly what
@@ -14779,7 +14779,7 @@ async function flushDsrOfflineQueue() {
     saveQueueGeneric(DSR_OFFLINE_QUEUE_KEY, remaining.concat(stillQueued));
     updateConnStatus();
     const synced = q.length - remaining.length;
-    // v-fix (BRO: "if a different employee logs in and clicks sync, does it show the sync status of the previously-logged-in employee's data?" — a generic "3 offline DSR(s)
+    // v-fix (request — a generic "3 offline DSR(s)
     // synced" toast doesn't say WHOSE, so whoever's logged in now sees a
     // confusing confirmation for a submission they never made): name the
     // employee(s) whose leftover data this actually was, so the person
@@ -15120,7 +15120,7 @@ async function flushGoldenAuraOfflineQueue() {
 
 let __leadsFlushInFlight = false;
 async function flushLeadsOfflineQueue() {
-  // v-add (BRO: "does the submitted lead data actually get saved" — following the
+  // v-add (request — following the
   // exact same discovery pattern as DSR/Loyalty/Golden Aura/Leave: lead
   // call-log submissions had NO offline safety net at all. A weak-signal
   // submit just failed with a red "Network error" message and nothing
@@ -15454,7 +15454,7 @@ function renderCalendarFor(who, year, month, events) {
 // ══════════════════════════════════════
 // DIRECT ACTION (MIS/Director only) — mirrors Code.gs Sheets-side tool
 // ══════════════════════════════════════
-// v-fix (BRO: "fix the employee-name dropdown list everywhere the same way" —
+// v-fix (request —
 // same offline-caching treatment just added to the DSR product list,
 // applied here to every Employee Name dropdown in the app): populates a
 // dropdown from localStorage INSTANTLY (works even fully offline, using
@@ -15490,7 +15490,7 @@ let directEmpCache = (function () {
 })();
 let __directEmpRefreshed_ = false;
 
-// v-fix (BRO: "chala dagara dropdown lo local cache use cheyadam ledu" —
+// v-fix (request —
 // Direct Action, Settings Access, Loyalty Edit Access, Loyalty All Cards
 // filter, View Employee, Extra DSR filter, and Send Alert each used to
 // fetch + cache the SAME basic employee list (empId/name) under their
@@ -15504,7 +15504,7 @@ let __directEmpRefreshed_ = false;
 // is now the ONE shared source for every one of them — load it once,
 // anywhere, and it's instantly available everywhere else too.
 let __directEmpCachePromise = null;
-// v-fix (BRO: "emp list local store aithe ventane ravali kada, ravadam ledu" —
+// v-fix (request —
 // on the FIRST employee dropdown touched in a session, directEmpCache starts
 // empty, so every caller's own "if (directEmpCache.length > 0) build()" guard
 // does nothing, and they all fell through to ".then(build)" on the promise
@@ -15620,7 +15620,7 @@ function onDirectEmpChange() {
     : '';
 }
 
-// v-add (BRO: "Admin lo direct action lo kuda update chei" — same
+// v-add (request — same
 // Single/Multiple Day/Mixed Leave selector as the employee Apply Leave
 // form, now for Direct Action too).
 window.__directDurationType = 'single';
@@ -15721,7 +15721,7 @@ function getDirectAuthWho() {
   return el ? el.dataset.who : '';
 }
 
-// v-fix (BRO: "leave application lo ela undo, anni features direct action lo undali"): Direct Action now behaves like the
+// v-fix (request): Direct Action now behaves like the
 // employee Apply Leave form —
 //   • same Single / Multiple Day / Mixed Leave rules (Multiple Day needs 2 different dates, Mixed needs 2+ dates, each
 //     Mixed date has its own Full/Half + First/Second-half slot),
@@ -15791,7 +15791,7 @@ function directShowPreview() {
   const c = window.__directPending;
   if (!c) return;
   const segDays = s => s.leaveMode === 'Half Day' ? 0.5 : (Math.round((new Date(s.endDate) - new Date(s.startDate)) / 86400000) + 1);
-  // v-fix (BRO: "all popup lu table laga ravali") — table rows instead of
+  // v-fix (request) — table rows instead of
   // the old prose lines.
   const segTableRows = c.segments.map((s, i) => {
     const lbl = c.segments.length > 1 ? ('Dates ' + (i + 1)) : 'Dates';
@@ -16255,7 +16255,7 @@ async function saveStoreDetailsText_() {
   }
 }
 
-// v-add (BRO: "direct 5 or 10 kakunda toggle systme pedite autunda") — MIS/Director
+// v-add (request) — MIS/Director
 // picks the auto-logout minutes here; saved centrally so every device/login picks
 // it up, instead of it being hardcoded in the portal's code.
 async function saveIdleTimeoutSetting() {
@@ -16359,7 +16359,7 @@ async function loadPermFeatureList(forRole) {
 // Golden Aura, Stock), with every one of its features listed directly
 // underneath as a plain checkbox — nothing to expand, nothing that
 // opens another box, tick what's needed and Save.
-// v-fix (BRO: "confuse ga undi... redesign cheyali" — this used to dump every single
+// v-fix (request — this used to dump every single
 // module's checkboxes onto the screen at once, fully expanded, all the time (Leave alone has
 // 9, KPI 5, DSR 7 — 30+ checkboxes visible simultaneously with the module's own name repeated
 // as both the bold heading AND the first checkbox's label). Now each module is a collapsed
@@ -16447,7 +16447,7 @@ function _permAccCascade_(detailsId, checked) {
   body.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = checked; });
 }
 
-// v-add (BRO: "idi same admin lo kuda" — the Admin Access panel's own
+// v-add (request — the Admin Access panel's own
 // ⚡ Section Master Switch block sits ABOVE the accordion, not inside
 // it, so clicking one of ITS 8 checkboxes needs its own cascade: find
 // the matching accordion group by the master key the section maps to
@@ -16470,7 +16470,7 @@ function _sectionMasterCascade_(sectionName, checked) {
 }
 
 // ── EMPLOYEE ACCESS PANEL — per-person Loyalty Card on/off + detailed sub-options ──
-// v-fix (BRO: "chala dagara dropdown lo local cache use cheyadam ledu") —
+// v-fix (request) —
 // now shares directEmpCache/ensureDirectEmpCache_ with every other
 // employee dropdown instead of its own 'settingsEmpList' cache key.
 async function loadSettingsEmpList() {
@@ -16663,7 +16663,7 @@ function onSettingsEmpSelected() {
   renderSettingsEmpBody(emp);
   loadSettingsEmpGranular(empId, emp.name);
   loadSettingsEmpLeaveTypeAccess(empId);
-  // v-fix (BRO: "particular emp ki pampali, konni time lo andariki pampali" —
+  // v-fix (request —
   // Send Alert now has its OWN employee dropdown, independent of this Access
   // panel selector, so it no longer piggybacks on this onchange.
 }
@@ -17069,7 +17069,7 @@ function renderTrend() {
 // ══════════════════════════════════════
 // v-add (BRO's Monthly Absent Report — salary deduction identification):
 // defaults to the current running month if no month is picked yet.
-// v-fix (BRO: "This Month / Customized Month — month based only") —
+// v-fix (request) —
 // mode-toggle for the two filter buttons (the old third "Running Month"
 // button was a confirmed duplicate of "This Month" and was removed).
 // 'this' resolves to the current calendar month; 'custom' reveals the
@@ -17112,7 +17112,7 @@ function initExtraDsrCheck() {
   loadExtraDsrCheck();
 }
 
-// v-add (BRO: "emp wise sort avali. and emp dropdown ravali"): reuses
+// v-add (request): reuses
 // the SAME shared employee-name cache/dropdown pattern already used
 // elsewhere (Direct Action, DSR form — directEmpCache/loadEmpListWithCache)
 // instead of adding a brand-new backend call just for this page.
@@ -17158,7 +17158,7 @@ async function loadExtraDsrCheck() {
   }
 }
 
-// v-add (BRO: "idi emp wise sort avali. and emp dropdown ravali" —
+// v-add (request —
 // groups + sorts the already-loaded discrepancy list by employee
 // (alphabetical), newest date first within each employee, and narrows
 // it to one employee when the dropdown above is set. Pure client-side
@@ -17297,7 +17297,7 @@ async function loadExtraDsrDetailBody(employee, dates) {
   }
 }
 
-// v-add (BRO: "edit and delete option kuda ravali") — a DEDICATED edit/
+// v-add (request) — a DEDICATED edit/
 // delete flow for this Extra DSR context, reusing the SAME
 // dsrUpdateEntryAPI/dsrDeleteEntryAPI backend actions the existing
 // "Today's DSR" edit already uses, but with its own modal + refresh
@@ -17922,7 +17922,7 @@ function jumpToAdminSearchResult(page) {
   showAdminPage(page);
 }
 
-// v-add (BRO: "ipudu ichina new option anni both login lo ivu" — same
+// v-add (request — same
 // Quick Search for Employee login, own index since employees see
 // different pages/permissions than Admin, not a shared list filtered
 // by role).
@@ -18617,7 +18617,7 @@ async function renderEmpProfile() {
   ];
   renderProfileRows_(rows, 'profileEmpDetails');
 
-  // v-add (BRO: "add an Employee Details option showing address, Aadhaar, PAN card, leave quota, balance, mobile number, DOB, DOJ, and anniversary — all of it" — self data only on the Employee side): a fuller
+  // v-add (request — self data only on the Employee side): a fuller
   // detail call fills in everything the login response doesn't carry.
   try {
     const full = await jsonp({ page: 'getFullEmployeeDetailAPI', empId: state.empId });
@@ -18717,7 +18717,7 @@ const SM_FEATURE_ELEMENTS = {
   dailyShop: ['adminQADailyShopModule'], dailyShopChecklist: ['adminQADailyShopModule'],
   backendSheets: ['adminQABackendSheets'],
   walkins: ['adminQAWalkinsGrid'],
-  // v-add (BRO: "Access Setting lo lenivi update chei" — audit found these
+  // v-add (request — audit found these
   // had real buttons already but were never in this map at all, so a
   // restricted admin ALWAYS saw them regardless of what MIS configured):
   leads: ['adminQALeads'],
@@ -18731,7 +18731,7 @@ const SM_FEATURE_ELEMENTS = {
   dsrExtraCheck: ['adminQADsrExtraCheck'],
   dsrDupTagNo: ['adminQADupTagNo'],
   loginActivity: ['adminQALoginActivity'],
-  // v-add (BRO: "DSR lo oka option ivu, emp wise sale chupinchu" — Employee-wise Sale):
+  // v-add (request — Employee-wise Sale):
   dsrEmpSale: ['adminQADsrEmpSale']
 };
 
@@ -18992,7 +18992,7 @@ function showAdminPage(page, opts) {
   try { document.querySelectorAll('.mt-mis-tile').forEach(function (t) { t.style.display = frqIsMis_() ? '' : 'none'; }); } catch (e) {}
   mkApplyPerms_();
   try { document.querySelectorAll('.sm-tile').forEach(function (t) { t.style.display = frqIsMis_() ? '' : 'none'; }); } catch (e) {}
-  // v-fix (BRO: "home page idi undi. section button lu ravadam leledu" — same redirect
+  // v-fix (request — same redirect
   // removed as in showEmpPage above: it used to send desktop straight to the Profile page
   // (no section buttons there) because modulepicker's CSS used to be hidden on desktop,
   // back when the sidebar was desktop's only navigation. Modulepicker is never hidden now,
@@ -19148,7 +19148,7 @@ async function loadAdminData() {
     try { checkAdminAlertReminder_(); } catch(e6) { console.error('admin alert reminder failed:', e6); } // v-add — see checkAdminAlertReminder_ below
     try { checkPerformerAnnouncePopup_(); } catch(e7) { console.error('performer popup failed:', e7); }
     try { checkPendingPermSetup_(); } catch(e7) { console.error('pending perm setup check failed:', e7); } // v-add — see checkPendingPermSetup_ below
-    // v-fix (BRO: "review and dismiss ani popup vastundi. ala naku vaddu. in any stage" —
+    // v-fix (request —
     // removed entirely. Approved leave already auto-voids remaining leads instantly via
     // voidRemainingLeadsCrossProject_ (LeaveBackend.gs, on approve) — no popup needed for
     // that. Pending/Absent leads are left exactly as pending; no popup for those either now.)
@@ -19172,7 +19172,7 @@ async function checkLeaveLeadsConflictsPopup() {
     const existing = document.getElementById('leaveLeadsAlertModal');
     if (existing) existing.remove();
 
-    // v-fix (BRO: "all popup lu table laga ravali") — one table instead
+    // v-fix (request) — one table instead
     // of a stacked card per employee.
     const rowsHtml = `<div class="kd-table-wrap"><table class="kd-table"><thead><tr><th>Employee</th><th>Leave Status</th><th>Leads Today</th></tr></thead><tbody>` +
       conflicts.rows.map(r => {
@@ -19434,7 +19434,7 @@ const MIS_POPUP_SOURCES = [
   { key: 'stock',  url: since => STOCK_GAS_URL + '?action=getMisDigestQueue&since=' + since },
   { key: 'portal', url: since => WEB_APP_URL   + '?action=getMisDigestQueue&since=' + since },
   { key: 'walkin', url: since => WEB_APP_URL   + '?page=walkinNewEntriesAPI&since=' + since },
-  // v-add (BRO: "anni submitted notification mis ki ravali" — Lead Call Log now queues too
+  // v-add (request — Lead Call Log now queues too
   // (LeadsBackend.gs's own local MIS_Digest_Queue sheet, its own getMisDigestQueue action,
   // since Leads is a separate Apps Script project/URL from Portal/DSR/Stock).
   { key: 'leads',  url: since => LEADS_WEB_APP_URL + '?action=getMisDigestQueue&since=' + since }
@@ -19460,7 +19460,7 @@ async function pollNewEntryPopups() {
       }
       let since = _misPopupLastTs_(src.key);
       if (!since) {
-        // v-fix (BRO: "okkasari kuda rani notification marame login aina ventane ravali" — this
+        // v-fix (request — this
         // used to silently set the bookmark to NOW and skip on a device's first-ever check,
         // meaning anything that happened before this device's first login was permanently never
         // shown here (even though it's sitting right there in the shared queue). Now: catch up
@@ -19483,7 +19483,7 @@ async function pollNewEntryPopups() {
   }
 }
 
-// v-fix (BRO: "emp ki kuda valla own notification velali" — the actual card-building/
+// v-fix (request — the actual card-building/
 // swipe-dismiss/auto-close/stack-cap logic is now its own shared piece (_renderPopupCard_),
 // so BOTH the admin MIS live-popup poll (showNewEntryPopup, below) AND the employee/admin's
 // own just-submitted entry (showCongratsPopup_, see its own call to this) use the exact same
@@ -19497,7 +19497,7 @@ function _renderPopupCard_(headerHtml, bodyHtml) {
   card.className = 'new-entry-popup-card';
   card.innerHTML = '<div class="new-entry-popup-hdr">' + headerHtml + '</div>' + bodyHtml;
   card.onclick = () => { if (card.dataset.justDragged) return; _closeNewEntryPopup(card); };
-  _wireSwipeToClose_(card); // v-add (BRO: "right ki slide cheste, close avali" — swipe-right-to-dismiss)
+  _wireSwipeToClose_(card); // v-add (request — swipe-right-to-dismiss)
   stack.appendChild(card);
   setTimeout(() => _closeNewEntryPopup(card), 8000);
   // Keep at most 5 stacked at once so a burst of entries can't fill the screen.
@@ -19512,7 +19512,7 @@ function showNewEntryPopup(html, srcKey) {
   logNotifHistory_('🔔', html, srcKey || 'other'); // v-add — see notifHistory_* below
 }
 
-// v-add (BRO: "emp ki edaina eror vachina, mis and emp ki kalipi notification vellali" —
+// v-add (request —
 // Task #23, "Anni types (save + photo + anything backend reject chesindi)"). Shared helper
 // every submit flow's catch/failure branch calls, whoever hit it (employee or admin), for
 // ANY failure kind: a save/submit exception, a photo-upload failure, or a backend response
@@ -19549,7 +19549,7 @@ function _reportSubmitError_(formLabel, stage, message) {
   } catch (e) { /* never throw */ }
 }
 
-// v-add (BRO: "every offline save aina annitiki admin ki notification ravali" —
+// v-add (request —
 // unlike _reportSubmitError_ above (which fires on a FAILURE), this fires the
 // moment ANY form (DSR, Leave, Loyalty, Golden Aura, Stock, Lead Call) is
 // first saved OFFLINE, whoever's login did it (employee or admin) — so MIS
@@ -19606,7 +19606,7 @@ function _mailOfflineBackupImageToMis_(formLabel, who, summary, imageDataUrl, sa
   } catch (e) { /* never throw */ }
 }
 
-// v-add (BRO: "right ki slide cheste, close avali" — swipe the card to the right (touch or
+// v-add (request — swipe the card to the right (touch or
 // mouse-drag) to dismiss it early, same as tapping it. Below the drag threshold it snaps back
 // to place; past it, it flies out and closes. The stack below/above it reflows on its own via
 // the existing flex-column layout + newEntryPopOut's max-height collapse — no extra "move up/
@@ -20469,7 +20469,7 @@ function showCropModal_(dataUrl, onDone) {
 
   const finish = (resultUrl) => { div.remove(); onDone(resultUrl); };
 
-  // v-add (BRO: "crop chesaka ok cheste, view kanipinchali. malli danni ok chste, save avali" —
+  // v-add (request —
   // crop step is now two screens: crop first, then a full preview of the cropped result with a
   // final Save button (and a Back button to re-crop) before it's actually used.
   function renderCropScreen() {
@@ -20493,7 +20493,7 @@ function showCropModal_(dataUrl, onDone) {
       try {
         cropper = new Cropper(imgEl, {
           viewMode: 1, autoCropArea: 0.9, background: false, responsive: true,
-          // v-add (BRO: "image uploada chesaka, crop cheyaka pote ... save avakudadu" —
+          // v-add (request —
           // remember the auto-placed box's position/size the moment Cropper is ready, so
           // Crop & Use can tell whether the person actually moved/resized it at all.
           ready: function () { initialBoxData = cropper.getCropBoxData(); }
@@ -20502,10 +20502,10 @@ function showCropModal_(dataUrl, onDone) {
     };
     imgEl.onload = startCropper;
     if (imgEl.complete && imgEl.naturalWidth) startCropper(); // image may already be loaded before onload was attached
-    // v-fix (BRO: "crop cumpalsury, no skip" — the Skip button is gone; cropping is now
+    // v-fix (request — the Skip button is gone; cropping is now
     // mandatory every time a photo is picked, no way to keep the full uncropped photo.
     document.getElementById('photoCropUseBtn').onclick = () => {
-      // v-add (BRO: "crop kadilinchaka pote save avakudadu" — clicking Crop & Use without
+      // v-add (request — clicking Crop & Use without
       // dragging/resizing the auto-placed box at all is treated as "didn't really crop",
       // so it's blocked here with a toast instead of silently accepting the default box.
       if (cropper && initialBoxData) {
@@ -20690,7 +20690,7 @@ function _readFileOnce(file) {
 function fileToBase64(inputEl) {
   const file = inputEl.files && inputEl.files[0];
   if (!file) return Promise.resolve('');
-  // v-fix (BRO: "FIX THE EROR BUG" — "Could not prepare preview: Could not
+  // v-fix (request — "Could not prepare preview: Could not
   // read X.jpg" still happening on some big modern-phone-camera photos even
   // with the existing retry): widened from 4 tries @600ms (~2.4s total) to
   // 7 tries @900ms (~6.3s total), since a large 12MP+ camera photo can take
@@ -20720,7 +20720,7 @@ async function submitNewLoyaltyCard() {
   const cardNo     = document.getElementById('ncCardNo').value.trim();
   const cardDate   = document.getElementById('ncCardDate').value;
 
-  // v-fix (BRO: "star unte compulsory kosam toggle pettu" — each field's
+  // v-fix (request — each field's
   // own ★ now checks the Settings → Required Fields overrides instead of
   // always being mandatory, same frqIsRequired() system as Stock/DSR/Leave.
   const ncReqChecks = [
@@ -20781,7 +20781,7 @@ async function submitNewLoyaltyCard() {
   btn.disabled = true; btn.textContent = '⏳ Preparing preview...';
 
   try {
-    // v-fix (BRO: "photo uploading ani undi, potundi" — Loyalty Card's
+    // v-fix (request — Loyalty Card's
     // submit was silently getting stuck. Since auto-cropping/processing
     // was explicitly removed per BRO's later request, these photos now
     // come straight from the phone camera at FULL, uncompressed size —
@@ -20824,7 +20824,7 @@ async function submitNewLoyaltyCard() {
       cardType, cardNo, cardIssuedDate: cardDate,
       sigPhoto, custPhoto, aadhaarFront, aadhaarBack, panPhoto,
       // v-fix: the client-side OCR address-match that used to compute
-      // this was removed (BRO: "lengthy text vastundi, remove chei") —
+      // this was removed (request) —
       // always null now; the backend's own independent OCR re-check in
       // loyaltySubmitCardAPI is unaffected and still the real check.
       clientMatchPct: null
@@ -20832,7 +20832,7 @@ async function submitNewLoyaltyCard() {
     window.__loyaltyPendingPayload = payload;
     loyaltyShowPreview(payload);
   } catch (err) {
-    // v-fix (BRO: "FIX THE EROR BUG" — same photo-not-settled-yet mobile
+    // v-fix (request — same photo-not-settled-yet mobile
     // quirk the retry above already targets; this is the manual fallback for
     // the rare case even 7 retries aren't enough): a "🔄 Retry" button lets
     // the person try again with one tap instead of having to remove and
@@ -20850,7 +20850,7 @@ async function submitNewLoyaltyCard() {
 // saved. "Edit" goes back to the form (nothing lost); "Confirm & Submit"
 // is the only thing that actually sends data to the server.
 function loyaltyShowPreview(p) {
-  // v-fix (BRO: "all popup lu table laga ravali") — every text field now a
+  // v-fix (request) — every text field now a
   // table row; the 5 photos stay as a thumbnail strip below the table
   // (a photo doesn't fit a table cell usefully), unchanged from before.
   const photoRow = (label, src) => src ? `<div style="text-align:center;"><img src="${src}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1.5px solid var(--gold);cursor:pointer;" onclick="window.open('${src}','_blank')"><div style="font-size:9.5px;color:var(--text3);margin-top:2px;">${label}</div></div>` : '';
@@ -20963,7 +20963,7 @@ async function confirmSubmitLoyaltyCard(evt) {
       _reportSubmitError_('New Loyalty Card', 'backend-reject', (result && result.error) || 'Submission failed');
     }
   } catch (err) {
-    // v-fix (BRO: "all form ki apply chei" — connection dropped mid-
+    // v-fix (request — connection dropped mid-
     // request; queue it offline (same as the pre-submit check above)
     // instead of just erroring out.
     submitLoyaltyOffline(payload);
@@ -21142,7 +21142,7 @@ function renderLoyaltyResults(res, resultsEl, who) {
     // badge itself. It's admin-only and separate from loyEditButtonHtml_'s own
     // ✏️ Edit button below (that one opens the actual edit form and is
     // untouched, exactly as it already was).
-    // v-fix (BRO: "edit button overlap avutundi... emi cheyali" — two bugs:
+    // v-fix (request — two bugs:
     // (1) it read r.canEdit, which loyaltySearchAPI always sends back as TRUE
     // for an admin's own search (admin can always edit — that flag was never
     // about the EMPLOYEE's grant at all), so the box showed checked for
@@ -21196,7 +21196,7 @@ function renderLoyaltyResults(res, resultsEl, who) {
 // when the backend said canEdit — i.e. MIS already turned the toggle on
 // for this specific card (or bulk-allowed it for this employee) and it
 // hasn't already been used.
-// v-note (BRO: "aa edit button ipudu ela undo alane pettu" — left exactly as
+// v-note (request — left exactly as
 // it already was, untouched): opens the actual edit FORM. This is unrelated
 // to loyToggleCardEditAccess_ below, which only grants/revokes whether the
 // employee is ALLOWED to see this button in the first place — admin always
@@ -21477,7 +21477,7 @@ async function submitLoyaltyCardEdit(cardNo, cardType) {
       if (modal) modal.remove();
       toast('✅ Card ' + result.cardNo + ' updated successfully', 'success');
       showCongratsPopup_({ icon: '✏️', title: 'Card Updated', type: 'loyaltyedit', msg: 'Loyalty Card <b>#' + escHtml(result.cardNo) + '</b> updated successfully.' });
-      // v-add (BRO: "mis ki edit option kuda ravali" — Pending Validation list) — if this
+      // v-add (request — Pending Validation list) — if this
       // edit was opened from the Pending Validation page, refresh THAT list so the corrected
       // details show immediately, instead of the Search/My Cards box the other callers refresh.
       if (state.loyEditContext === 'pending-validation') { loadLoyaltyPendingValidation(); }
@@ -21614,7 +21614,7 @@ function showLoyaltyCardView(i) {
 
   const qrHolder = document.getElementById('loyQrHolder');
   qrHolder.innerHTML = '';
-  // v-fix (BRO: "qr kuda 130% penchu" — 66px -> 86px, i.e. 130% of the previous size.
+  // v-fix (request — 66px -> 86px, i.e. 130% of the previous size.
   new QRCode(qrHolder, {
     text: COMPANY_NAME + ' | Card:' + item.cardNo + ' | ' + properCase(item.custName),
     width: 86, height: 86, colorDark: '#000000', colorLight: '#ffffff'
@@ -21720,7 +21720,7 @@ function loadLoyaltyMyStatsTrend() {
   jsonpReliable({ page: 'loyaltyDashboardAPI', role: 'EMP', empName: state.empName })
     .then(res => {
       if (!res || !res.ok) { box.innerHTML = ''; return; }
-      // v-fix (BRO: "ee part emp login lo remove chei" — the Monthly Trend
+      // v-fix (request — the Monthly Trend
       // table removed from the employee's Loyalty "My Incentive" page; the
       // Mail This Overview button stays, it's a separate action.
       let html = `<button class="btn-loy-card" onclick="mailLoyaltyDashboard('emp')">📧 Mail This Overview</button>`;
@@ -21743,10 +21743,10 @@ function loadLoyaltyMyCards() {
         content.innerHTML = '<div class="empty-state"><span class="emoji">🪪</span><p>No cards issued yet</p></div>';
         return;
       }
-      // v-fix (BRO: "ee data text laga undi. ala kakunda, table laga ivu" —
+      // v-fix (request —
       // this was one stacked card per customer; now a scrollable table,
       // same fields, same masked phone/Aadhaar as before.
-      // v-add (BRO: "emp ki my card and search lo rendititi lo kanipinchali"
+      // v-add (request
       // — the one-time Edit button used to only show up in Search results;
       // now it's a trailing column here too, same canEdit gate the backend
       // now returns for this endpoint, same loyOpenEditForm('emp') target.
@@ -21799,7 +21799,7 @@ function loadLoyaltyMyCards() {
 // page — every card still awaiting review, full details, Valid/Invalid
 // decided here. This is the ONLY gate on incentive/total-card-count;
 // Search/My Cards/All Cards keep showing every card regardless of status
-// (BRO: "search lo sambandham ledu, invalid unna kuda kanipinchali").
+// (request).
 function loadLoyaltyPendingValidation() {
   const summary = document.getElementById('loyPendingValSummary');
   const content = document.getElementById('loyPendingValContent');
@@ -21939,7 +21939,7 @@ function loySetValidation_(cardNo, cardType, status, btnEl, inv) {
 
 // ── "My Cards" — admin equivalent (item B4): every employee's issued
 // cards, same fields, unmasked, with an optional employee filter ──
-// v-fix (BRO: "chala dagara dropdown lo local cache use cheyadam ledu") —
+// v-fix (request) —
 // shares directEmpCache instead of its own 'loyaltyAllCardsFilter' cache key.
 function initLoyaltyAllCardsAdminPage() {
   const sel = document.getElementById('loyMyCardsEmpFilter');
@@ -22007,7 +22007,7 @@ function loadLoyaltyAllCardsAdmin() {
         content.innerHTML = '<div class="empty-state"><span class="emoji">🪪</span><p>No cards found</p></div>';
         return;
       }
-      // v-add (BRO: "card no sort avali. and card type wise gropu avali" —
+      // v-add (request —
       // group every card by its Type (Sparkle Plus, etc — insertion order,
       // i.e. whichever type first appears in res.cards), then sort each
       // group's own cards by Card No. BRO: "sort big nundi small ki vellali" —
@@ -22439,7 +22439,7 @@ function loadEomBanner(who) {
     box.style.display = 'block';
     box.className = 'bday-marquee-wrap show';
     box.style.cssText = 'background:linear-gradient(135deg,#C9A84C,#E8C766);border:2px solid var(--gold);';
-    // v-fix (BRO: "scroller lo month name kuda add chei"): month comes from the report title
+    // v-fix (request): month comes from the report title
     // "VSR GOLD — Monthly KPI | <Month Year> | <generated-at>"; falls back to a month-name match.
     let eomMonth = '';
     try {
@@ -23321,12 +23321,12 @@ const EMP_FEATURE_ELEMENTS = {
   // employee side has one combined "New Entry" button
   // (empQAStockNewEntry) covering both, not two separate entry
   // points, so there's no way to independently control just one.
-  // v-add (BRO: "Access Setting lo lenivi update chei" — these had real
+  // v-add (request — these had real
   // employee buttons already but no permission ever gated them):
   outletIssue: ['empQAOutletIssue'],
   rdr: ['empQARdr'],
   stockEntry: ['empQAStockEntryModule', 'empQAStockEditModule'],
-  // v-add (BRO: "emp ki kotha Stock Transfer screen build chei" — now that there's a
+  // v-add (request — now that there's a
   // real employee-side screen for it, this permission key (already existed in
   // SM_PERM_FEATURES, was excluded for employees — see EMP_EXCLUDED_PERM_KEYS in
   // PortalBackend.gs) actually gates something again.
@@ -23342,7 +23342,7 @@ const EMP_FEATURE_ELEMENTS = {
   // shows if EITHER is granted, hides only if BOTH are off.
   stockLevelModule: ['empQAStockLevelModule'],
   walkinsEntry: ['empQAWalkinsModule'],
-  // v-fix (BRO: "Customer 360 vitiki grp ledu, access lo add chei" —
+  // v-fix (request —
   // reverses the earlier "360 no toggle" decision. Customer 360° is now
   // gated like any other standalone permission.
   customer360: ['empQACustomer360']
@@ -24053,7 +24053,7 @@ function showDsrMissingDetail(idx) {
   if (!missEntries.length) {
     bodyHtml = '<p style="font-size:13px;color:var(--text2);">No specific missing dates found in this date range — the total-missing count may fall outside the currently selected range. Try widening the date range above.</p>';
   } else {
-    // v-fix (BRO: "all popup lu table laga ravali") — table rows instead
+    // v-fix (request) — table rows instead
     // of stacked cards.
     // v-fix (BRO: "24 na purchase and missing enni enni unnayo data
     // kavali" — this table used to show only the missing-count per
@@ -24406,7 +24406,7 @@ function loadDsrMissingCustom(who, auto) {
   loadDsrMissing(who, s, e);
 }
 
-// v-fix (BRO: "Till Date DSR" and "Date to Date" same pani — merge
+// v-fix (request and "Date to Date" same pani — merge
 // chesei" — both tiles called the exact same backend
 // (dsrDateRangeJSON) and rendered with the exact same
 // dsrRangeResultHtml(); "Till Date" was only ever this page
@@ -24478,7 +24478,7 @@ function loadEmployeeSaleReport(who) {
   }).catch(() => { box.innerHTML = '<div class="empty-state"><p>Could not load.</p><button class="btn-secondary" style="margin-top:8px;width:36px;height:36px;padding:0;border-radius:50%;font-size:16px;line-height:36px;" onclick="loadEmployeeSaleReport(\'' + who + '\')" title="Retry">🔄</button></div>'; });
 }
 
-// v-fix (BRO: "EMP WISE WT DATA TABLE LAGA RAVALI" — switched from the
+// v-fix (request — switched from the
 // per-employee kd-card/kd-box stack to a single table, same kd-table
 // convention already used by the other DSR/Leave reports in this file).
 function employeeSaleResultHtml(rows) {
@@ -24556,13 +24556,13 @@ function loadEmpPerformanceData(who) {
   if (!emp) { toast('Select an employee', 'error'); return; }
   if (!start || !end) { toast('Select both dates', 'error'); return; }
   box.innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
-  // v-fix (BRO: "emp perfomance load avutundi. elopu automatc ga logout avutundi" —
+  // v-fix (request —
   // this report scans large sheets and can take a while, especially in "All Employees"
   // mode; the admin just watches it load without touching the screen, so the idle
   // auto-logout timer was firing mid-load. Pause it for the duration of this fetch and
   // resume it once the response (success or failure) comes back.
   stopIdleTimer();
-  // v-add (BRO: "crm ki leads kuda untai kada, apdu leads data kuda ravali" + "kra
+  // v-add (request + "kra
   // score ki kuda count chesi" — Total Rating) — alongside the main DSR/Walkintrack
   // report, also pull every employee's CRM Leads numbers (separate Leads Apps
   // Script) and this month's KPI Score (TillDate_KPI), once each for the whole
@@ -24667,18 +24667,18 @@ function renderEmpPerformanceOne_(who, idx, res, leadsMap, kpiMap, kpiLastMap) {
   const __tEntered = t.dsrOnTime + t.dsrLate;
   t.dsrPct = t.purchased > 0 ? Math.round((__tEntered / t.purchased) * 100) : 0;
 
-  // v-add (BRO: "perfomance lo total deals, converseion, non purchase ...kavali" —
+  // v-add (request —
   // Deals and Non-Purchased were already being computed from Walkintrack and carried in
   // `t`/`m`, just never shown; Conversion Rate = Purchased ÷ Total Deals.
   const convPct = (t.deals || 0) > 0 ? Math.round(((t.purchased || 0) / t.deals) * 100) : 0;
 
-  // v-add (BRO: "crm ki leads kuda untai kada ... lenapuduu aa opotion kanapadakudadu" —
+  // v-add (request —
   // Leads card ONLY shows for an employee who actually has a row in the Leads report
   // for this date range; if they don't do Leads calling at all, the card is skipped.
   const leadsData = (leadsMap || {})[empKeyForKpi] || null;
   const kpiData = kpiThisData; // this month's KPI row (already looked up above)
 
-  // v-fix (BRO: "data untene visible avali. ledu ante hide avali annanu kada" —
+  // v-fix (request —
   // the month buckets always exist for every month in the picked range (even
   // when the employee has zero activity), so the old `!months.length` check
   // never caught a genuinely empty employee — it just rendered a wall of 0s
@@ -24695,7 +24695,7 @@ function renderEmpPerformanceOne_(who, idx, res, leadsMap, kpiMap, kpiLastMap) {
     return;
   }
 
-  // v-fix (BRO: "oka pani chei. score separate vadu. kpi ne continue cheddam" —
+  // v-fix (request —
   // dropped the separate composite "Total Rating" average — it double-counted
   // Purchase/DSR performance that's already inside the KPI Score. The KPI Score
   // card below (sourced straight from TillDate_KPI) IS the rating now, same as
@@ -25060,7 +25060,7 @@ function renderDsrEntryForm(who, force) {
   }
 }
 
-// v-fix (BRO: "the Product Name dropdown's data isn't coming from the DSR sheet"
+// v-fix (request
 // — screenshot showed only "-- Select --" / "Other (type manually)",
 // the real product list never arrived): this fetch had NO timeout (a
 // slow/dropped connection could hang forever) and NO way to retry —
@@ -25069,7 +25069,7 @@ function renderDsrEntryForm(who, force) {
 // entire page (losing anything already typed, since that resets DSR_ST
 // too). Extracted into its own function so both the initial load and
 // the new Retry link below can call the exact same logic.
-// v-fix (BRO: "when offline and entering a DSR, product item names are supposed to come from the DSR sheet but that wasn't working either" — root cause):
+// v-fix (request — root cause):
 // this fetch genuinely CANNOT succeed while the device is offline —
 // there's no network to fetch anything over, timeout/retry can't change
 // that. Without the product list, the employee is forced into "Other
@@ -25919,7 +25919,7 @@ function dsrfTagIds(who, eid, kind) {
   const d = kind === 'd';
   return { inp: (d ? 'dsrfDiaTagNo-' : 'dsrfTagNo-') + who + '-' + eid, msg: (d ? 'dsrfDiaTagMsg-' : 'dsrfTagMsg-') + who + '-' + eid };
 }
-// v-add (BRO: "tag no dagara x mark pettu, click cheste remove avali" — one tap clears the Tag No
+// v-add (request — one tap clears the Tag No
 // box back to blank, instead of backspacing character by character.
 function dsrfClearTagNo(who, eid, kind) {
   const ids = dsrfTagIds(who, eid, kind);
@@ -26087,7 +26087,7 @@ async function dsrfTagLookup(who, eid, kind) {
   if (!cachedNow && !cachedSold) dsrfTagMsg(ids.msg, 'info', '🔎 Checking stock...');
   let res;
   try {
-    // v-fix (BRO: "intakumundu vachedi, dsr form lo photo ipudu ravadam ledu" — the earlier two-step
+    // v-fix (request — the earlier two-step
     // version (fields fast, photo fetched separately afterward) wasn't reliably showing the photo, so
     // this goes back to the single proven request: withPhoto=1 always, fields AND photo applied
     // together from the one response. Slightly slower than the two-step version when the photo is
@@ -26185,7 +26185,7 @@ async function slRefreshFailedBadge() {
   } catch (e) {}
 }
 
-// v-fix (BRO: "counter names localStorage lo save chei cheppanu kada" — counter list should load
+// v-fix (request — counter list should load
 // INSTANTLY from cache like the other lists (DSR products, employees), not wait on the network every
 // time). First-ever call still waits for the real fetch (nothing cached yet); every call after that
 // returns instantly from localStorage and quietly refreshes the cache in the background.
@@ -26601,7 +26601,7 @@ function frqResetForm() {
 // through Stock Level's ✏️ Manage/Edit screen. Find by Tag No, pick destination, Transfer.
 // Backend: StockBackend.gs transferStock_ / transferLog_ (action: transferStock / transferLog).
 // ══════════════════════════════════════
-// v-fix (BRO: "emp ki kotha Stock Transfer screen build chei" — these 4 functions now
+// v-fix (request — these 4 functions now
 // take a "who" scope ('admin' or 'emp') and share one engine for both, same idea as
 // renderDsrEntryForm's "who". who==='admin' keeps the ORIGINAL unscoped ids (stTagInput,
 // stFoundBox, stDestSelect, stHistBox) so nothing about the existing admin markup/behavior
@@ -26609,7 +26609,7 @@ function frqResetForm() {
 // sections can coexist in the DOM without collisions. See stId() just below.
 function stId(who, name) { return who === 'admin' ? ('st' + name) : ('st' + name + '-' + who); }
 let ST_FOUND = { admin: null, emp: null }; // the currently-found stock item per scope {stockId, tagNo, productName, productFrom, counter}
-// v-add (BRO: "tag no dagara x mark pettu, click cheste remove avali" — one tap clears the Tag No
+// v-add (request — one tap clears the Tag No
 // box and whatever was found for it, instead of backspacing character by character).
 function stClearTag(who) {
   who = who || 'admin';
@@ -26627,7 +26627,7 @@ async function stFindTag(who) {
   if (!raw) { box.innerHTML = ''; return; }
   if (stockTagHasSep(raw)) { box.innerHTML = '<div class="empty-state" style="padding:10px;color:var(--red);">⚠ Space, - or / not allowed. Enter like BOM2154.</div>'; return; }
 
-  // v-add (BRO: "tag no search cheste cache nunchi ventane data ravali" — same instant-from-cache
+  // v-add (request — same instant-from-cache
   // glance as Stock Level/DSR. No Transfer button shown yet though — the cached counter/location
   // could be stale (item may have moved since the cache last synced), and transferring FROM a wrong
   // location is the kind of mistake that can't be casually undone, so the actual Transfer action only
@@ -26674,7 +26674,7 @@ async function stDoTransfer(who) {
     const res = await slPost({ action: 'transferStock', tagNo: ST_FOUND[who].tagNo, toProductFrom: toMain ? 'Main' : 'Retail', toCounter: toMain ? '' : dest, by: byName });
     if (res && res.ok) {
       toast('✅ ' + res.tagNo + ' moved: ' + res.from + ' → ' + res.to, 'success');
-      // v-add (BRO: "all new entrys ivali" — same Congratulations popup, only this transfer's own fields.
+      // v-add (request — same Congratulations popup, only this transfer's own fields.
       showCongratsPopup_({
         icon: '🔁',
         title: 'Submitted Successfully',
@@ -27154,7 +27154,7 @@ async function slLoadSales() {
     const counterFilter = (document.getElementById('slSalesCounter') || {}).value || '';
     let rows = res.rows || [];
     if (counterFilter) rows = rows.filter(r => (r.counter || '').trim() === counterFilter);
-    // v-fix (BRO: "date ni sort chei" — newest first, same as Stock Photos' Sold Data tab.
+    // v-fix (request — newest first, same as Stock Photos' Sold Data tab.
     rows = rows.slice().sort((a, b) => new Date(b.soldDate || 0) - new Date(a.soldDate || 0));
     // v-fix (BRO: "duplicate tag no vachinapudu danni 2 pcs luga ela count chestaru, one pc matrame
     // kada" — same Tag-No dedupe as Stock Photos' Sold Data tab: a Tag No appearing more than once here
@@ -27357,7 +27357,7 @@ async function slLoadPhotoProductOptions() {
     }
   } catch (e) {}
 }
-// Weight Range (BRO: "portal kuda same update chei" — mirrors stock-photos.html's Weight Range tick
+// Weight Range (request — mirrors stock-photos.html's Weight Range tick
 // box). Final: "WT DROP DOWN IVU. 0 TO 100 IVU" — a fixed 0–100 dropdown (whole numbers) in BOTH From
 // and To; filtering still just checks From <= item weight <= To.
 const SL_WT_RANGE_OPTIONS_HTML = (() => {
@@ -27399,7 +27399,7 @@ function slRenderPhotoDimFilters(opts, product) {
   wrap.innerHTML = html;
 }
 
-// v-add (BRO: "stock photos lo kuda chesara" — same clear/reset pattern as Tag Search and
+// v-add (request — same clear/reset pattern as Tag Search and
 // Counter-wise: a one-tap ✕ for the search box, and a one-tap ↺ Reset that clears every filter
 // (Show/Counter/Product/Design/size/Weight Range/search text) back to default in one go.
 function slPhQClear() {
@@ -27516,7 +27516,7 @@ function slPhotoNav(dir) {
   slRenderPhotoStage();
 }
 
-// ---- Zoom / pan (BRO: "photo zoom in out kuda chei") -------------------------------------------
+// ---- Zoom / pan (request) -------------------------------------------
 // Mouse wheel / +− buttons / keyboard +− on desktop; pinch (2-finger) + double-tap on touch. A single
 // tap/click still toggles the small detail box (per the earlier spec) — a tap is told apart from a
 // double-tap with a short timer so double-tap-to-zoom doesn't also flip the info box twice.
@@ -27605,7 +27605,7 @@ function slSetupPhotoZoomPan() {
 }
 function slPhotoZoomBy(delta) { if (window.__slPhotoZoomBy) window.__slPhotoZoomBy(delta); }
 
-// ---- Share (BRO: "need unnavi share option kuda ravali") — shares the item's real Drive link (not
+// ---- Share (request) — shares the item's real Drive link (not
 // the resized thumbnail URL) so whoever receives it can open the actual full photo. Native share sheet
 // where available; falls back to copying the link, then to opening it in a new tab. ----
 async function slSharePhoto() {
@@ -27762,7 +27762,7 @@ async function slEditRow(i, pageBox) {
   else f += slField('weight', 'Weight (gm)', r.weight);
   if (!tag) f += slField('qty', 'Quantity', r.qty, 'number');
   f += slField('billNo', 'Bill No', r.billNo);
-  // v-add (BRO: "Edit Stock Entry lo photo kuda re-upload cheyagalagali" — Manage's Edit screen
+  // v-add (request — Manage's Edit screen
   // could edit every field except the Photo; add the same Take Photo/Gallery capture used by the
   // Stock Entry form, so admin can add/replace a photo for any existing tag.
   SL.editPhoto = ''; SL._editIdx = i;
@@ -27910,7 +27910,7 @@ async function slSaveEdit(i, onPage) {
   else { fields.design = gSel('design'); fields.weight = g('weight'); if (frqIsRequired('stock.weight') && !(parseFloat(fields.weight) > 0)) { toast('Weight is required', 'error'); return; } }
   if (!tag) { fields.qty = g('qty'); if (frqIsRequired('stock.qty') && !(parseInt(fields.qty, 10) >= 1)) { toast('Quantity must be 1 or more', 'error'); return; } }
   if (SL.editPhoto) fields.photo = SL.editPhoto;
-  // v-fix (BRO: "photo upload chesaka save click cheste response ledu" — a photo upload can
+  // v-fix (request — a photo upload can
   // genuinely take several seconds (Drive write, not just the sheet edit), and with no visible
   // "Saving…" state the button looked dead, so it seemed like nothing happened. Button now shows
   // Saving… and disables itself for the duration, and the timeout matches the 90s the Stock Entry
@@ -28599,7 +28599,7 @@ function seWireItem(scope, b) {
   });
   tag.addEventListener('change', () => seCheckTag(scope, b));
   tag.addEventListener('keydown', e => { if (e.key==='Enter') { e.preventDefault(); tag.blur(); } });
-  // v-add (BRO: "tag no dagara x mark pettu, click cheste remove avali" — one tap clears the Tag No
+  // v-add (request — one tap clears the Tag No
   // box back to blank, instead of backspacing character by character).
   seR(b,'tagClear').addEventListener('click', () => {
     tag.value = ''; tag.classList.remove('se-bad'); b._tagState = ''; seR(b,'retWrap').classList.add('se-hide');
@@ -28830,7 +28830,7 @@ function seLoadPhoto(b, inp) {
   };
   rd.readAsDataURL(f);
 }
-// v-add (BRO: "all photo upload places lo remove option ivu" — Stock Entry's own item photo was the
+// v-add (request — Stock Entry's own item photo was the
 // one spot in the portal missing a "✕ Remove Photo" link (DSR/Loyalty Card/Golden Aura already have
 // one each). Clears the stored photo, the preview, and both file inputs so picking the same file
 // again still fires change.
@@ -28967,7 +28967,7 @@ async function seSave(scope) {
   try {
     const res = await _fetchWithTimeout(STOCK_GAS_URL, { method:'POST', body: JSON.stringify(payload) }, 90000).then(r=>r.json());
     if (res.ok) {
-      // v-fix (BRO: "every new data enter aina ventane cache loki sync avali" — reflect this
+      // v-fix (request — reflect this
       // device's own just-saved Tag stock immediately into the local Stock Tag Cache, so the very
       // next tag typed (here or in DSR/Outlet Issue) is instantly recognized as "already in stock"
       // without waiting for a fresh server round-trip — see the Stock Tag Cache block above).
@@ -28989,14 +28989,14 @@ async function seSave(scope) {
       });
       st.submitToken = Math.random().toString(36).slice(2,8);
       SE(scope,'items').innerHTML=''; seAddItem(scope);
-      // v-add (BRO: "main hub lo less avali" — tags the backend auto-transferred from Main Hub
+      // v-add (request — tags the backend auto-transferred from Main Hub
       // (see res.transferred, saveStock_'s hubTransfer handling) weren't newly created rows, so
       // call that out separately instead of folding them into the plain "Saved N items" count.
       const movedN = (res.transferred || []).length;
       let msg = 'Saved ' + res.saved + (res.saved===1?' item':' items') + ' to ' + (c.header.productFrom==='Main' ? 'Main Hub' : c.header.counter) + '.';
       if (movedN) msg += ' (' + movedN + ' of them moved from Main Hub, not newly entered.)';
       seShowBanner(scope,'ok', msg);
-      // v-add (BRO: "all new entrys ivali" — same Congratulations popup, only this save's own fields.
+      // v-add (request — same Congratulations popup, only this save's own fields.
       showCongratsPopup_({
         icon: '📦',
         title: 'Submitted Successfully',
@@ -29017,7 +29017,7 @@ async function seSave(scope) {
       _reportSubmitError_('Stock Entry', 'backend-reject', res.error || 'Save failed');
     }
   } catch (e) {
-    // v-fix (BRO: "all form ki apply chei" — connection dropped mid-
+    // v-fix (request — connection dropped mid-
     // request; queue it offline (same as the pre-save check above) instead
     // of just erroring out. Safe to retry blind on reconnect: payload
     // carries its own idemKey, same dedupe the backend already uses for
@@ -29312,7 +29312,7 @@ async function submitGoldenAura(who) {
   const amount = g('gaAmount').value.trim();
   const town = g('gaTown').value.trim().toUpperCase();
 
-  // v-fix (BRO: "star unte compulsory kosam toggle pettu" — per-field,
+  // v-fix (request — per-field,
   // same frqIsRequired() system as Stock/DSR/Leave/Loyalty now.
   const gv = id => ((g(id) || {}).value || '').trim();
   const ph = (state.gaPh && state.gaPh[who]) || {};
@@ -29428,7 +29428,7 @@ function gaShowPreview(p, who) {
   const div = document.createElement('div');
   div.id = 'gaPreviewModal';
   div.className = 'modal-overlay show';
-  // v-fix (BRO: "all popup lu table laga ravali") — table rows instead of
+  // v-fix (request) — table rows instead of
   // the old prose lines.
   div.innerHTML = `<div class="modal-box" style="max-width:420px;max-height:88vh;overflow-y:auto;"><button class="modal-close-x" onclick="document.getElementById('gaPreviewModal').remove()" title="Close">✕</button>
     <div class="modal-title">✅ Review Before Submitting</div>
@@ -29544,7 +29544,7 @@ async function confirmSubmitGoldenAura(who, evt) {
       _reportSubmitError_('Golden Aura', 'backend-reject', (res && res.error) || 'Failed to save');
     }
   } catch (e) {
-    // v-fix (BRO: "all form ki apply chei" — connection dropped mid-
+    // v-fix (request — connection dropped mid-
     // request; queue it offline (same as the pre-submit check above)
     // instead of just erroring out.
     submitGoldenAuraOffline(payload, who);
@@ -29667,7 +29667,7 @@ function loadGoldenAuraList(who) {
     if (empFilterEl && empFilterEl.value) reqParams.empFilter = empFilterEl.value;
     if (startEl && startEl.value) reqParams.startDate = startEl.value;
     if (endEl && endEl.value) reqParams.endDate = endEl.value;
-    // v-fix (BRO: "fix the employee-name dropdown list everywhere the same way"):
+    // v-fix (request):
     // this employee list travels bundled inside the main list response
     // below (not its own endpoint), so it can't go through
     // loadEmpListWithCache directly — instead, pre-populate instantly
@@ -30042,7 +30042,7 @@ const LEADS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwkWTEzOcKVqt
 function _fetchWithTimeout(url, opts, timeoutMs) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs || 15000);
-  // v-fix (BRO: "sync chesina ravadam ledu... automatic ga jaragali" — the browser's own HTTP cache
+  // v-fix (request — the browser's own HTTP cache
   // could silently serve a stale response for a repeated identical-URL GET (Apps Script responses carry
   // no Cache-Control: no-store header), so a Sync tap or a poll could look like it did nothing until the
   // cache happened to expire. This one shared fetch helper is used by every GAS call in this portal (DSR,
@@ -30056,7 +30056,7 @@ async function leadsApiGet(params) {
   const qs = Object.entries(params).map(([k, v]) => k + '=' + encodeURIComponent(v == null ? '' : v)).join('&');
   let resp;
   try {
-    // v-fix (BRO: "api call enduku fail avutundi, fail avakunda cheyalera"
+    // v-fix (request
     // — GET_LEADS_REPORT in particular scans the full Dispatch Log +
     // Calling Log sheets every call, so it's the slowest of the Leads
     // actions; 15s was occasionally too tight on a slow connection or a
@@ -30294,7 +30294,7 @@ async function loadEmpLeadsPending() {
     // page reload, not just staying visible for the rest of THIS
     // session. The list only truly resets when tomorrow's fresh
     // dispatch loads (~10 AM, see automatedDispatchAll's trigger time).
-    // v-fix (BRO: "orange tick vi hide avali" — a submitted entry only
+    // v-fix (request — a submitted entry only
     // gets added back / kept visible when its status was one of the 4
     // valid ones; an invalid-status submission is left OUT of the list
     // entirely, on reload too, not just right after submitting.
@@ -30416,7 +30416,7 @@ function renderEmpLeadsPendingTable() {
   // number (how many match the search), not a sync issue.
   const todayCount = term ? leads.length : totalReceived;
   const stillToCallCount = term ? pendingNow : Math.max(0, totalReceived - completedTotal);
-  // v-add (BRO: "valid count ravali. invalid count ravali" — Valid
+  // v-add (request — Valid
   // Responses pill already existed; Invalid (submitted but not one of the
   // 4 quota-counting statuses — No Answer/Not Connected/Converted/Busy/
   // Flag etc.) had no pill of its own, only implicit as Submitted−Valid.
@@ -30469,7 +30469,7 @@ function renderEmpLeadsPendingTable() {
     // lead is showing up again aren't visually confused with each other.
     const isRetryLead = (l.leadTag || '').indexOf('Retry') > -1;
     const isAvoidedLead = (l.leadTag || '').indexOf('Avoided') > -1;
-    // v-fix (BRO: "pakkana manual avoid or auto avoid ani ravali" —
+    // v-fix (request —
     // this used to show one generic "Previous Status: Avoided" line
     // regardless of which; l.leadTag now carries "Auto Avoided" or
     // "Manual Avoided" specifically — shown as-is instead of a fixed
@@ -31047,11 +31047,11 @@ async function submitLeadCall() {
 
   const payload = {
     action: 'CRM_ENTRY', timestamp: new Date().toISOString(),
-    // v-add (BRO: "nehalata ki top up avaledu" — root-caused to the
+    // v-add (request — root-caused to the
     // auto-top-up's quota-sheet lookup matching by NAME TEXT only; any
     // spelling drift between the login name and the quota sheet's name
     // silently breaks it, no error, no log the employee ever sees.
-    // v-add (BRO: "emp id or emp code or emp number edaina okate" —
+    // v-add (request —
     // Employee ID is the most reliable of all, so it's sent too. Backend
     // now tries id → email → name, each only as a fallback for the one
     // before it, so a name-spelling or even an email difference can
@@ -31075,7 +31075,7 @@ async function submitLeadCall() {
     if (gp && gp.value) payload.goldenPromise = gp.value;
   }
 
-  // v-fix (BRO: "submit aina leads kuda konni double entry lu unnai" —
+  // v-fix (request —
   // this submit had NO idempotency key at all, unlike Loyalty/DSR/every
   // other form in this portal. Root cause of the duplicates: the catch
   // block below queues this SAME payload offline on any network error —
@@ -31112,7 +31112,7 @@ async function submitLeadCall() {
       // alongside the Congrats modal and the top-right SAVED card below,
       // all three showing the exact same info at once. Only the modal
       // stays now.
-      // v-add (BRO: "all new entrys ivali" — same Congratulations popup, only this call-log's own fields.
+      // v-add (request — same Congratulations popup, only this call-log's own fields.
       showCongratsPopup_({
         icon: '📞',
         title: 'Submitted Successfully',
@@ -31125,7 +31125,7 @@ async function submitLeadCall() {
         ]
       });
       closeLeadCallPanel();
-      // v-fix (BRO: "orange tick vi hide avali aa list nundi" — a valid
+      // v-fix (request — a valid
       // response (one of the 4 LEAD_VALID_STATUSES_FE) stays visible,
       // marked completed (green tick, Call button disabled), same as
       // before. An INVALID status (No Answer/Not Connected/Converted/
@@ -31171,7 +31171,7 @@ async function submitLeadCall() {
       // having to do anything — no popup/notification, per BRO's call.
       loadEmpLeadsPending();
     } else {
-      // v-fix (BRO: "existing entry forms anni offline vadu" — a non-
+      // v-fix (request — a non-
       // network failure response (CRM Apps Script error, malformed
       // response, etc.) no longer queues offline. Nothing was saved —
       // say so plainly so the employee knows to retry.
@@ -31181,7 +31181,7 @@ async function submitLeadCall() {
       _reportSubmitError_('Lead Call Log', 'backend-reject', (res && res.error) || 'Failed to save');
     }
   } catch (e) {
-    // v-fix (BRO: "all form ki apply chei" — connection dropped mid-
+    // v-fix (request — connection dropped mid-
     // request; queue it offline (same as the pre-submit check above)
     // instead of just erroring out.
     submitLeadCallOffline(payload);
@@ -31992,7 +31992,7 @@ async function saveDurationLock(email, locked) {
 // with a name filter dropdown, populated from the same GET_QUOTAS
 // employee list already used on the Daily Quota page).
 //
-// v-fix (BRO: "running month option kuda add chei"): the date range is
+// v-fix (request): the date range is
 // now driven by the shared Today/Running Month/Custom Date bar
 // (dateScopeBarHtml/registerDateScope — the exact same component KPI
 // Till-Date and Walk-in Track already use) instead of a bare pair of
@@ -32043,7 +32043,7 @@ async function loadLeadConversions(who, dateFrom, dateTo) {
   }
 }
 
-// v-add (BRO: "status ki filter unte verify cheyadam easy autundi"):
+// v-add (request):
 // summary cards always reflect the OVERALL totals for the current
 // employee/date selection, unaffected by this filter — it's the table
 // rows below that narrow down, so verifying "just the Success
@@ -32850,7 +32850,7 @@ function dsrfSubmit(who) {
         silverItemName: sn, silverItemWeight: sw, silverItemPhoto: (!isOutletForm && sPhoto) ? sPhoto : '',
         silverQuality: sQuality || '', billNo: billNo || '' });
     } else if (type === 'Diamond') {
-      // v-fix (BRO: "Diamond kosam Silver laga, vere columns add chei" —
+      // v-fix (request —
       // upgraded from the earlier design where Cent/Quality reused
       // Gold's Design/Tunch columns. Diamond now has its own fully
       // separate columns on the backend, mirroring exactly how Silver
@@ -33496,7 +33496,7 @@ function slStockLookupCardHtml(it, statusText) {
 // card instead of rendering a separate stock card (see dsrMergedTagCardHtml below). Returns null if
 // Stock isn't configured, the tag isn't found there, or the lookup fails for any reason.
 async function dsrStockLookupData(tag) {
-  // v-fix (BRO: "SAN314 sold sheet lo undi kani search lo 'No item found' vastundi" — a tag genuinely
+  // v-fix (request — a tag genuinely
   // present and Sold in the Stock backend was still showing "No item found" in the DSR > Search (Tag No
   // Wise) result. The DSR-side search (searchByTagNo) legitimately returns 0 rows for an Outlet-Issue-sold
   // tag (Outlet Issue is BY DESIGN never written to the DSR Main file/Archive), so the ONLY way that tag's
@@ -33601,7 +33601,7 @@ function dsrSearchFetch(who, action, paramName, value, emptyMsg, showCount, incl
       // its Stock card alone via the same merged renderer.
       const stockFound = !!(stockData && stockData.it);
       const stockOnlyCard = stockFound ? dsrMergedTagCardHtml(stockData.it, stockData.statusText, null, 0, who) : '';
-      // v-fix (BRO: "SAN314 not found" even though it's Sold in the Stock backend): if the Stock check
+      // v-fix (request even though it's Sold in the Stock backend): if the Stock check
       // itself failed (network/timeout/error) rather than genuinely finding nothing, say so instead of
       // the flat "No item found" — that message otherwise makes a real Stock-lookup failure look like
       // proof the tag doesn't exist. Logged to console too, so DevTools shows exactly why.
@@ -33756,7 +33756,7 @@ function dsrSearchViewPhoto(who, idx) {
 // & Submit" is the only thing that actually sends data to the server.
 function dsrfShowPreview(who, rows) {
   const r0 = rows[0];
-  // v-fix (BRO: "all popup lu table laga ravali") — items now a real
+  // v-fix (request) — items now a real
   // table (Product/Design-Cent/Tunch-Quality/Weight/Tag/Photo columns),
   // same visual language as the existing .dsr-items-table used in "DSR
   // Full Detail", instead of the old stacked name+photo rows.
@@ -33890,7 +33890,7 @@ function dsrfConfirmSubmit(who, evt) {
   // hang indefinitely with the "Saving..." spinner stuck forever and
   // nothing ever saved anywhere. 90s (longer than Leave's 45s) because a
   // multi-item DSR can carry several full-size photos in one payload.
-  // v-fix (BRO: "time koddiga penchite baguntundi" — several employees submitting at once, each
+  // v-fix (request — several employees submitting at once, each
   // touching DSR + Walkintrack + Stock sync in one request, was occasionally slower than 90s could
   // cover on a busy moment/weak connection, aborting a request that was actually still working on the
   // server. Bumped to 2 minutes — still well short of Apps Script's own 6-minute hard execution limit,
@@ -33909,7 +33909,7 @@ function dsrfConfirmSubmit(who, evt) {
       setTimeout(() => document.getElementById('dsrfProgress-' + who).classList.remove('show'), 1000);
       btn.disabled = false; btn.innerHTML = dsrfSubmitLabel(who);
       if (result.status === 'success') {
-        // v-fix (BRO: "ee process ni dsr enter cheyadam lo kuda update chei" — a sold/outlet-issued
+        // v-fix (request — a sold/outlet-issued
         // tag leaves Stock, so drop it from the local Stock Tag Cache right now too, on this device,
         // instead of waiting for the next full cache refresh — same reasoning as adding a tag the
         // instant Stock Entry saves it above).
@@ -33936,7 +33936,7 @@ function dsrfConfirmSubmit(who, evt) {
             result.failedItems.map(f => f.label).join(', ') +
             '. The other ' + result.savedCount + ' item(s) above ARE saved (do not re-enter them) — please add just these failed item(s) again as a new entry.', 'error');
         }
-        // v-add (BRO: "photos upload avadam ledu...network vachaka photo upload avali" —
+        // v-add (request —
         // the row itself is already saved at this point; this only queues the photo(s)
         // that failed to reach Drive, for silent background auto-retry (see
         // queueDsrPhotoRetries_ + flushDsrPhotoRetryQueue). Never blocks or delays the
@@ -33944,7 +33944,7 @@ function dsrfConfirmSubmit(who, evt) {
         if (result.failedPhotos && result.failedPhotos.length) {
           queueDsrPhotoRetries_(result.failedPhotos, rows, result.dsrId);
         }
-        // v-add (BRO: "all new entrys ivali" — same Congratulations popup as Loyalty
+        // v-add (request — same Congratulations popup as Loyalty
         // Card/Golden Aura, filled with ONLY this one just-saved submission's own fields.
         showCongratsPopup_({
           icon: isRDR ? '🔄' : isOutlet ? '🏬' : '🧾',
@@ -34514,7 +34514,7 @@ function openAdvanceOrderEdit(who, dsrId, selfFields) {
     .then(r => r.json())
     .then(head => {
       if (!head || head.status !== 'success') { editBox.innerHTML = `<div class="empty-state"><p>${(head && head.message) || 'Could not load this DSR.'}</p></div>`; return; }
-      // v-fix (BRO: "customer name ravada ledu" — opening an Advance/Order DSR to modify/close it out showed
+      // v-fix (request — opening an Advance/Order DSR to modify/close it out showed
       // a blank Customer Name, blocking Save Update with "Please fill Bill Date, Customer, Mobile and
       // Address!" even though the pending list right above it shows the name fine): the pending list
       // (loadAdvanceOrderList) reads customer/mobile/address/billDate from the Advance/Order mirror sheet,
@@ -36830,7 +36830,7 @@ async function confirmAdminModify() {
     } catch (e) {
       toast('⚠️ No confirmation from server — check "All Leaves" before repeating this modification.', 'error');
     }
-    // v-fix (BRO: "it should auto-close after submitting" — this popup
+    // v-fix (request — this popup
     // used to only close on the res.ok success path, staying open on
     // any error OR on a network exception. A stuck-open modal after the
     // admin already acted on it (and already saw the toast explaining
@@ -36878,7 +36878,7 @@ async function adminApprove(row, leaveId, empId) {
       // up to 2 extra times on timeout, which on a WRITE call re-executes
       // the same approval and creates duplicate rows. Exactly one attempt
       // here, plus an idempotency key the server can use to de-duplicate.
-      // v-fix (BRO: "reject cheste avvadam ledu, sheet lo pending lage undi" — adminActionAPI can
+      // v-fix (request — adminActionAPI can
       // legitimately take longer than the old 30s default (LockService waits up to 25s if another
       // admin action is mid-flight, plus the actual write + mail send on top of that), so a slow-but-
       // real server run was being reported as "No confirmation" here even when nothing had failed yet.
