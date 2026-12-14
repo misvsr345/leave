@@ -36296,16 +36296,10 @@ function empWiseMonthReportCard_(empId, empName, bal, empLeaves) {
     <div class="filter-bar" style="margin:4px 0 8px;">${btn('this', '🗓️ This Month')}${btn('last', '⏮️ Last Month')}
       <button class="filter-btn${mode === 'custom' ? ' active' : ''}" onclick="const i=document.getElementById('empWiseRptPick');i.style.display='';try{i.showPicker()}catch(e){}">🔍 Customized Month</button>
       <input type="month" id="empWiseRptPick" class="uniform-input" value="${ym}" style="${mode === 'custom' ? '' : 'display:none;'}max-width:170px;" onchange="empWiseRptSet_('custom', this.value)"></div>`;
-  if (!list.length) h += `<div style="font-size:12.5px;color:var(--text3);padding:6px 0;">No leaves for ${escHtml_(label)}.</div>`;
-  else {
-    h += `<div style="overflow-x:auto;"><table class="dp-table" style="width:100%;border-collapse:collapse;font-size:12.5px;">
-      <thead><tr><th style="text-align:left;">Date</th><th style="text-align:left;">Leave Type</th><th style="text-align:left;">Full / Half Day</th><th>Days</th><th style="text-align:left;">Reason</th><th style="text-align:left;">Status</th></tr></thead><tbody>
-      ${list.map(r => `<tr><td>${escHtml_(r.date)}</td><td>${escHtml_(r.type)}</td><td>${escHtml_(r.mode)}</td><td style="text-align:center;">${r.days}</td><td>${escHtml_(r.reason)}</td><td style="font-weight:700;color:${stCol(r.status)};">${escHtml_(r.status)}</td></tr>`).join('')}
-      </tbody></table></div>
-      <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-top:8px;">
-        <span>✅ Approved: <b>${fmtNum(tot.approved)}</b></span><span style="color:var(--red);">⚠️ Absent: <b>${fmtNum(tot.absent)}</b></span>
-        ${tot.pending ? `<span>⏳ Pending: <b>${fmtNum(tot.pending)}</b></span>` : ''}<span>❌ Rejected: <b>${fmtNum(tot.rejected)}</b></span><span>🚫 Cancelled: <b>${fmtNum(tot.cancelled)}</b></span></div>`;
-  }
+  // The leave list and totals are shown only in the Print preview, not on this page.
+  h += list.length
+    ? `<div style="font-size:12.5px;color:var(--text3);padding:6px 0;">${list.length} leave record(s) for ${escHtml_(label)} — tap 🖨️ Print to see the report.</div>`
+    : `<div style="font-size:12.5px;color:var(--text3);padding:6px 0;">No leaves for ${escHtml_(label)}.</div>`;
   return h + '</div>';
 }
 function empWiseRptPrint_(empId) {
