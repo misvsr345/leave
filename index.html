@@ -1949,6 +1949,14 @@ input, textarea, select, option, td, pre, code { text-transform: none; }
   table:not(.no-stack) { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   table:not(.no-stack) th, table:not(.no-stack) td { white-space: nowrap !important; word-break: normal !important; overflow-wrap: normal !important; }
 }
+@media (max-width: 640px) {
+  .extra-dsr-bar { flex-direction: column !important; align-items: stretch !important; }
+  .extra-dsr-bar input[type=date] { width: 100% !important; flex: none !important; box-sizing: border-box; }
+  .extra-dsr-bar > button { width: auto !important; flex: none !important; align-self: flex-start !important; }
+  #extraDsrBox { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  #extraDsrBox table { display: block; overflow-x: auto; white-space: nowrap; }
+  div:has(> table:not(.no-stack)) { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+}
 </style>
 <style id="vsrPageModals">
 /* Tool / data windows open as a full page (with a Back bar) instead of a small popup */
@@ -4274,7 +4282,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
       <select id="extraDsrEmpFilter" class="uniform-select" style="width:100%;margin-bottom:10px;" onchange="renderExtraDsrResults()">
         <option value="">All Employees</option>
       </select>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center;">
+      <div class="extra-dsr-bar" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center;">
         <input type="date" id="extraDsrFrom" style="flex:1 1 130px;min-width:0;width:auto;padding:10px;border:1.5px solid var(--border);border-radius:8px;">
         <input type="date" id="extraDsrTo" style="flex:1 1 130px;min-width:0;width:auto;padding:10px;border:1.5px solid var(--border);border-radius:8px;">
         <button class="btn-primary" style="flex:0 0 auto;width:auto;padding:10px 18px;" onclick="loadExtraDsrCheck()">🔍 Check</button>
@@ -7024,9 +7032,7 @@ function _notifAllow_(showFn) {
   } catch (e) { return true; }
 }
 function _queueAutoPopup_(showFn) {
-
   if (!_notifAllow_(showFn)) return;
-
   // Something already minimized in the tray → new popups go straight there too (quietly).
   if (_liveMinPopups_().length && !_anyModalOpen_() && _onHomePage_() && !window.__autoPopupQueue_.length) { _runAutoPopup_(showFn, true); return; }
   if (!window.__autoPopupQueue_.length && !_anyModalOpen_() && _onHomePage_()) { _runAutoPopup_(showFn, false); return; }
