@@ -1489,8 +1489,10 @@ select:disabled, input[type="date"]:disabled, input[type="month"]:disabled { opa
   .data-table th, .data-table td { padding: 7px 8px; }
 }
 
-::-webkit-scrollbar { width: 4px; height: 4px; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--purple-bg); border-radius: 99px; }
+::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 99px; border: 2px solid var(--purple-bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--purple-mid); }
 
 .bal-good { color: var(--green); }
 .bal-low { color: var(--orange); }
@@ -1941,18 +1943,11 @@ button, .btn-primary, .btn-secondary, .btn-sm, label, th, summary, h1, h2, h3, h
   text-transform: capitalize;
 }
 input, textarea, select, option, td, pre, code { text-transform: none; }
-/* PHONE TABLE LAYOUT: on phone widths no table cell is clipped or pushed off-screen.
-   - A 2-cell row (label | value) stacks as 2 rows: label on top, value below.
-   - A row with 3 to 6 cells wraps into rows of 3 (a 6-cell record shows as 2 rows).
-   - Rows with 7 or more cells (calendars, wide matrices) keep the normal table layout.
-   - Add class "no-stack" to a table to opt it out. */
+/* PHONE TABLES: each record stays on one line. Long text wraps inside its own cell.
+   A table that is still wider than the screen scrolls sideways inside its own box. */
 @media (max-width: 640px) {
-  table:not(.no-stack) { width: 100% !important; }
-  table:not(.no-stack) th, table:not(.no-stack) td { white-space: normal !important; word-break: break-word; overflow-wrap: anywhere; min-width: 0; }
-  table:not(.no-stack) tr:has(> :nth-child(2):last-child) { display: grid; grid-template-columns: 1fr; }
-  table:not(.no-stack) tr:has(> :nth-child(2):last-child) > :is(td, th) { width: auto !important; text-align: left !important; }
-  table:not(.no-stack) tr:has(> :nth-child(3)):not(:has(> :nth-child(7))) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  table:not(.no-stack) tr > [colspan] { grid-column: 1 / -1; }
+  table:not(.no-stack) { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table:not(.no-stack) th, table:not(.no-stack) td { white-space: normal !important; word-break: break-word; overflow-wrap: anywhere; }
 }
 </style>
 <style id="vsrPageModals">
