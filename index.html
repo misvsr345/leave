@@ -4274,10 +4274,10 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
       <select id="extraDsrEmpFilter" class="uniform-select" style="width:100%;margin-bottom:10px;" onchange="renderExtraDsrResults()">
         <option value="">All Employees</option>
       </select>
-      <div style="display:flex;gap:8px;margin-bottom:14px;">
-        <input type="date" id="extraDsrFrom" style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:8px;">
-        <input type="date" id="extraDsrTo" style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:8px;">
-        <button class="btn-primary" style="width:auto;padding:10px 18px;" onclick="loadExtraDsrCheck()">🔍 Check</button>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center;">
+        <input type="date" id="extraDsrFrom" style="flex:1 1 130px;min-width:0;width:auto;padding:10px;border:1.5px solid var(--border);border-radius:8px;">
+        <input type="date" id="extraDsrTo" style="flex:1 1 130px;min-width:0;width:auto;padding:10px;border:1.5px solid var(--border);border-radius:8px;">
+        <button class="btn-primary" style="flex:0 0 auto;width:auto;padding:10px 18px;" onclick="loadExtraDsrCheck()">🔍 Check</button>
       </div>
       <div id="extraDsrBox"><div class="empty-state"><p>Pick a date range and tap Check.</p></div></div>
     </div>
@@ -6048,7 +6048,7 @@ async function checkEmpMissingDsrPopup() {
     // v-fix: exclude TODAY — today's deadline hasn't passed (that's
     // tomorrow's 3PM), so only a STRICTLY earlier missing date nags.
     const missingDates = Object.keys(perDate)
-      .filter(iso => iso <= today && String(perDate[iso]).indexOf('M:') === 0)
+      .filter(iso => iso < today && String(perDate[iso]).indexOf('M:') === 0)
       .sort();
     if (!missingDates.length) return;
     showEmpMissingDsrModal(missingDates);
@@ -8859,7 +8859,7 @@ async function dsrEditCtlLoad_() {
     if (!r.items.length) { body.innerHTML = '<div style="text-align:center;padding:14px;font-size:13px;opacity:.7;">No pending requests.</div>'; return; }
     body.innerHTML = r.items.map(i => {
       const head = `<div style="font-weight:700;font-size:13px;">${escHtml_(i.dsrId)} <span style="opacity:.6;font-weight:600;">· ${escHtml_(properCase(i.emp))}</span> <span class="kd-pill ${i.kind === 'review' ? 'green' : 'gold'}" style="font-size:10px;">${i.kind === 'review' ? 'Edit done — needs OK' : 'Edit request'}</span></div>
-        <div style="font-size:11.5px;opacity:.75;margin:2px 0;">${escHtml_(properCase(i.customer))} · Bill ${escHtml_(i.billDate)} · Entered ${escHtml_(i.entryDay)}${i.submittedAt ? ' · Sent ' + escHtml_(i.submittedAt) : ''}</div>`;
+        <div style="font-size:11.5px;opacity:.75;margin:2px 0;">${escHtml_(properCase(i.customer))} · Bill ${escHtml_(fmtDMY(i.billDate))} · Entered ${escHtml_(fmtDMY(i.entryDay))}${i.submittedAt ? ' · Sent ' + escHtml_(i.submittedAt) : ''}</div>`;
       if (i.kind === 'review') {
         const rows = (i.changes || []).map(c => `<tr><td style="padding:4px 6px;border-top:1px solid var(--border);">${escHtml_(c.label)}</td><td style="padding:4px 6px;border-top:1px solid var(--border);color:var(--red);">${escHtml_(c.oldV || '—')}</td><td style="padding:4px 6px;border-top:1px solid var(--border);color:var(--green, #2E7D32);font-weight:700;">${escHtml_(c.newV || '—')}</td></tr>`).join('');
         return `<div style="border:1px solid var(--border);border-radius:10px;padding:9px 10px;margin-bottom:8px;">${head}
@@ -8930,7 +8930,7 @@ async function dsrTagHistoryOpen_(tag, who) {
   // 2) DSR rows
   if (ok(dsr)) {
     (dsr.results || []).slice().sort((a, b) => String(b.billDate || '').localeCompare(String(a.billDate || ''))).forEach(e => parts.push(card(e.dsrId || '(no DSR No)', 'DSR' + ((state.__loginKind !== 'emp' && e.sourceSheet) ? ' · ' + e.sourceSheet : ''), '#1565C0',
-      row('Bill Date', e.billDate) + row('Customer', e.customerName) + row('Mobile', e.mobileNumber) + row('Employee', e.employeeName) + row('Status', e.paymentStatus) + row('Item', item(e)) + row('Weight', e.weight) + row('Return Date', e.returnDate))));
+      row('Bill Date', fmtDMY(e.billDate)) + row('Customer', e.customerName) + row('Mobile', e.mobileNumber) + row('Employee', e.employeeName) + row('Status', e.paymentStatus) + row('Item', item(e)) + row('Weight', e.weight) + row('Return Date', e.returnDate))));
   } else failed.push('DSR');
   // 3) Outlet Issue
   if (ok(oi)) {
@@ -23707,7 +23707,7 @@ function openDsrDetailModal(key, who) {
     ['Mobile', g.mobile ? fmtPhone(g.mobile) : '—'],
     ['Address', properCase(g.address) || '—'],
     ['Bill Date', fmtDMY(g.billDate) || '—'],
-    ['Entry Time', g.entryTime || '—']
+    ['Entry Time', fmtDateTime(g.entryTime) || '—']
   ];
 
   let rowsHtml = '<div class="kd-table-wrap" style="margin-top:8px;"><table class="kd-table">';
@@ -25680,7 +25680,7 @@ async function dsrSoldTagPopup_(tag, who, eid, kind) {
   window['__dsrTagResults_' + who] = dsrList;
   window.__soldOiList_ = ok(oi) ? (oi.results || []) : [];
   const rows = [];
-  dsrList.forEach((e, i) => rows.push({ no: e.dsrId || '(no DSR No)', what: 'DSR', date: dshort(e.billDate), entered: e.enteredOn || '', by: e.employeeName || '',
+  dsrList.forEach((e, i) => rows.push({ no: e.dsrId || '(no DSR No)', what: 'DSR', date: dshort(e.billDate), entered: fmtDateTime(e.enteredOn) || '', by: e.employeeName || '',
     party: e.customerName || '', item: [e.type, e.productName].filter(Boolean).join(' — '), status: e.paymentStatus || 'Purchased',
     btn: can ? '<button class="btn-sm" style="background:#b3261e;color:#fff;white-space:nowrap;" onclick="dsrSoldTagReturnDsr_(\'' + who + '\',' + i + ')">↩️ Return</button>' : noAccess }));
   window.__soldOiList_.forEach((o, i) => rows.push({ no: o.oiId || 'Outlet Issue', what: 'Outlet Issue', date: dshort(o.date).substring(0, 10), entered: dshort(o.savedAt), by: o.employee || '',
