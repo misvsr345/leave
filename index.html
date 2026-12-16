@@ -1947,7 +1947,7 @@ input, textarea, select, option, td, pre, code { text-transform: none; }
    A table that is still wider than the screen scrolls sideways inside its own box. */
 @media (max-width: 640px) {
   table:not(.no-stack) { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  table:not(.no-stack) th, table:not(.no-stack) td { white-space: normal !important; word-break: break-word; overflow-wrap: anywhere; }
+  table:not(.no-stack) th, table:not(.no-stack) td { white-space: nowrap !important; word-break: normal !important; overflow-wrap: normal !important; }
 }
 </style>
 <style id="vsrPageModals">
