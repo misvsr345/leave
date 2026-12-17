@@ -2324,6 +2324,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
               <label style="display:flex;align-items:center;gap:7px;font-size:13px;"><input type="checkbox" id="mkeGiftYes" onchange="mkeGiftChg_(this)" style="width:17px;height:17px;flex-shrink:0;"> Yes</label>
               <label style="display:flex;align-items:center;gap:7px;font-size:13px;"><input type="checkbox" id="mkeGiftNo" onchange="mkeGiftChg_(this)" style="width:17px;height:17px;flex-shrink:0;"> No</label>
             </div></div>
+          <div class="form-row"><label>Marketing Date <span style="color:#b3261e;">*</span></label><input id="mkeDate" type="date" lang="en-GB" required></div>
           <div class="kd-note" id="mkeEmpNote"></div>
           <div style="display:flex;gap:10px;margin-top:14px;">
             <button type="button" class="btn-secondary" style="flex:1;" onclick="mkeClear_()">CLEAR</button>
@@ -5163,6 +5164,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
               <label style="display:flex;align-items:center;gap:7px;font-size:13px;"><input type="checkbox" id="mkaGiftNo" onchange="mkeGiftChg_(this)" style="width:17px;height:17px;flex-shrink:0;"> No</label>
             </div></div>
           <div class="form-row"><label>Employee Name <span style="color:#b3261e;">*</span></label><select id="mkaEmp"><option value="">-- Select Employee --</option></select></div>
+          <div class="form-row"><label>Marketing Date <span style="color:#b3261e;">*</span></label><input id="mkaDate" type="date" lang="en-GB" required></div>
           <div style="display:flex;gap:10px;margin-top:14px;">
             <button type="button" class="btn-secondary" style="flex:1;" onclick="mkeClear_()">CLEAR</button>
             <button type="submit" class="btn-primary" style="flex:2;" id="mkaSaveBtn">SAVE ENTRY</button>
@@ -37897,6 +37899,7 @@ function mkeGiftChg_(el) { if (!el.checked) return; mkeEl_(el.id === mkePre_ + '
 function mkeResetExtra_() {
   document.querySelectorAll('.' + mkePre_ + 'Soc').forEach(c => { c.checked = false; });
   ['SocNone', 'GiftYes', 'GiftNo'].forEach(n => { mkeEl_(n).checked = false; });
+  mkeEl_('Date').value = ''; // Marketing Date is never kept or defaulted: it is entered every time
 }
 function mkeEl_(n) { return document.getElementById(mkePre_ + n); }
 let mkeDup = false, mkeTimer = null, mkeLast = '', mkeSaving = false, mkeNums = null, mkeEntryId = null;
@@ -38022,6 +38025,9 @@ async function mkeSubmit_(ev) {
   if (!data.name) { toast('Please enter the customer name', 'error'); return false; }
   if (!socNone && ![data.insta, data.fb, data.google, data.wa].some(v => v === 'Yes')) { toast('Select a Social Media option (or None)', 'error'); return false; }
   if (!data.gift) { toast('Select Gift Issue: Yes or No', 'error'); return false; }
+  const mdv = String(mkeEl_('Date').value || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(mdv)) { toast('Please Enter The Marketing Date', 'error'); return false; }
+  data.mdate = mdv;
   if (!mkeOnline_()) { toast('You are offline — entry not saved', 'error'); return false; }
   if (mkeDup) { toast('Duplicate number — cannot save', 'error'); return false; }
   mkeSaving = true; mkeBtn_(); mkeEl_('SaveBtn').textContent = 'SAVING...';
