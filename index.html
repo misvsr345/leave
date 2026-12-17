@@ -11792,7 +11792,7 @@ function dsrbPopup_(pend, emp) {
     };
   }
   const own = () => (state.__loginKind === 'admin' ? '' : (state.empName || ''));
-  wrap('dsrfSubmit', who => dsrfEmpDisplayName(who), who => (dsrfGv('dsrfBillDate-' + who) || ''));
+  // New DSR is never blocked by pending DSR dates (no gate on dsrfSubmit).
   wrap('submitNewLoyaltyCard', own);
   wrap('submitLoyaltyCardEdit', own);
   wrap('submitGoldenAura', who => (who === 'admin' ? ((document.getElementById('gaEmpSel-admin') || {}).value || '') : (state.empName || '')));
