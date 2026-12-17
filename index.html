@@ -13208,9 +13208,9 @@ function showMultiSegmentResultPopup(res) {
 function resetApplyForm() {
   document.getElementById('applyLeaveType').value = '';
   window.__leaveCert_ = { needed: false, url: '', busy: false }; try { document.getElementById('leaveCertFile').value = ''; document.getElementById('leaveCertStatus').textContent = ''; leaveCertSync_(); } catch (e) {}
-  document.getElementById('applyStartDate').value = todayYMD();
-  document.getElementById('applyStartDateMulti').value = todayYMD();
-  document.getElementById('applyEndDate').value = todayYMD();
+  document.getElementById('applyStartDate').value = '';
+  document.getElementById('applyStartDateMulti').value = '';
+  document.getElementById('applyEndDate').value = '';
   document.getElementById('applyLeaveMode').value = 'Full Day';
   document.getElementById('applyHalfDay').value = 'First Half';
   document.getElementById('applyAuthMetCheck').checked = false;
@@ -14533,7 +14533,7 @@ function submitDsrOffline(rows, idemKey, who, reason) {
   const mobEl = document.getElementById('dsrfMobile-' + who); if (mobEl) mobEl.value = '';
   const addrEl = document.getElementById('dsrfAddr-' + who); if (addrEl) addrEl.value = '';
   const billNoEl = document.getElementById('dsrfBillNo-' + who); if (billNoEl) billNoEl.value = '';
-  const dateEl = document.getElementById('dsrfBillDate-' + who); if (dateEl) dateEl.value = toYMD(new Date());
+  const dateEl = document.getElementById('dsrfBillDate-' + who); if (dateEl) dateEl.value = '';
 }
 
 // log: the SAME "Malleswara Nayako | SRIKANT" submission fired 8-9 times
@@ -15990,7 +15990,7 @@ async function loadBlockedDatesPage() {
   if (datesSection) datesSection.style.display = canDates ? '' : 'none';
   if (daysSection)  daysSection.style.display  = canDays  ? '' : 'none';
 
-  document.getElementById('blockDateInput').value = todayYMD();
+  document.getElementById('blockDateInput').value = '';
   document.getElementById('blockDateReason').value = '';
   ['blockDateInput', 'blockRangeStart'].forEach(id => { const c = document.getElementById(id); const card = c && c.closest('.card'); if (card) card.style.display = state.__blockedEdit ? '' : 'none'; });
 
@@ -20024,7 +20024,7 @@ function resetNewLoyaltyCardForm() {
     const el = document.getElementById(id); if (el) el.value = '';
   });
   const cardType = document.getElementById('ncCardType'); if (cardType) cardType.value = '';
-  const cardDate = document.getElementById('ncCardDate'); if (cardDate) cardDate.value = todayYMD();
+  const cardDate = document.getElementById('ncCardDate'); if (cardDate) cardDate.value = '';
   const errBox = document.getElementById('ncErrorMsg'); if (errBox) errBox.style.display = 'none';
 }
 
@@ -20949,7 +20949,7 @@ async function loyaltyCacheRefresh(who) {
   try {
     const role = who === 'admin' ? 'ADMIN' : 'EMP';
     const sectionLoyaltyOnS = (state.loyaltyPerms === null) || state.loyaltyPerms.section_loyalty !== false;
-    const fullData = who === 'admin' ? ((state.loyaltyPerms === null) || !!(sectionLoyaltyOnS && state.loyaltyPerms && state.loyaltyPerms.loySearch_fulldata)) : false;
+    const fullData = who === 'admin';
     const res = await jsonpReliable({ page: 'loyaltySearchAPI', bulk: '1', role: role, fullData: fullData ? '1' : '0', adminEmail: who === 'admin' ? state.adminEmail : '', adminRole: who === 'admin' ? state.adminRole : '' });
     if (res && res.ok && Array.isArray(res.results)) {
       LOYALTY_CACHE[who] = { results: res.results, savedAt: Date.now() };
@@ -21011,7 +21011,7 @@ function runLoyaltySearch(who) {
   // directly (Section 22 — backend must independently enforce this, not
   // just trust what the frontend computed).
   const sectionLoyaltyOnS = (state.loyaltyPerms === null) || state.loyaltyPerms.section_loyalty !== false;
-  const fullData = who === 'admin' ? ((state.loyaltyPerms === null) || !!(sectionLoyaltyOnS && state.loyaltyPerms && state.loyaltyPerms.loySearch_fulldata)) : false;
+  const fullData = who === 'admin';
   if (!cachedResults.length) resultsEl.innerHTML = '<div class="loading"><span class="spinner"></span>Searching...</div>';
 
   jsonpReliable({ page: 'loyaltySearchAPI', query: query, role: role, fullData: fullData ? '1' : '0', adminEmail: who === 'admin' ? state.adminEmail : '', adminRole: who === 'admin' ? state.adminRole : '' })
@@ -24905,7 +24905,7 @@ function renderDsrEntryForm(who, force) {
       <div id="dsrfStatusMsg-${who}" style="margin-top:10px;font-size:13px;text-align:center;"></div>
     </div>
   `;
-  document.getElementById('dsrfBillDate-' + who).value = toYMD(new Date());
+  document.getElementById('dsrfBillDate-' + who).value = '';
   st.eSeq = 0;
   dsrfAddEntry(who);
 
@@ -25731,7 +25731,7 @@ function dsrSoldTagReturnOi_(who, i) {
     + '<button class="btn-sm" id="oiRetGo" style="background:#b3261e;color:#fff;">↩️ Return Item</button></div></div>';
   document.body.appendChild(w);
   const today = toYMD(new Date());
-  document.getElementById('oiRetDate').value = today;
+  document.getElementById('oiRetDate').value = '';
   document.getElementById('oiRetDate').max = today;
   const item = { tagNo: tagNo, productName: o.productName, type: o.type };
   dsrDestRender_('oiRetDest', [item], who === 'admin');
@@ -27779,7 +27779,7 @@ async function saMount(scope) {
   const fld = (n, label, extra) => '<div class="form-row" id="' + I(n + 'Row') + '"><label>' + label + '</label><input type="text" id="' + I(n) + '" ' + (extra || '') + '></div>';
   box.innerHTML = '<div class="card">'
     + (scope === 'admin' && saCanAccess_() ? '<button class="btn-sm" style="margin-bottom:10px;" onclick="slAdjAccess()">👥 Employee access</button>' : '')
-    + '<div class="form-2col"><div class="form-row"><label>Adjust Date</label><input type="date" id="' + I('date') + '" value="' + toYMD(new Date()) + '"></div>'
+    + '<div class="form-2col"><div class="form-row"><label>Adjust Date</label><input type="date" id="' + I('date') + '" value=""></div>'
     + '<div class="form-row"><label>Adjusted By</label>' + (scope === 'admin'
         ? '<select id="' + I('by') + '" class="uniform-select"><option value="">-- Select Employee --</option></select>'
         : '<input type="text" id="' + I('by') + '" value="' + escHtml(state.empName || '') + '" disabled style="background:var(--bg);opacity:.85;">') + '</div></div>'
@@ -30438,7 +30438,7 @@ function gpPayPick_(who, key) {
       ${c.status === 'Stopped' ? '<br><span style="color:#b3261e;font-weight:700;">⛔ CRM follow-up stopped' + (c.stopReason ? ': ' + escHtml(c.stopReason) : '') + '</span>' : ''}
       ${gpIsMisWho_(who) ? `<br><button class="btn-secondary" style="padding:4px 10px;font-size:11.5px;width:auto;margin-top:5px;" onclick="gpStop_('${who}', ${c.status === 'Stopped' ? 0 : 1})">${c.status === 'Stopped' ? '▶ Resume Follow-Up' : '⛔ Stop Follow-Up (Will Not Pay)'}</button>` : ''}</div>
     <div class="form-2col"><div class="form-row"><label>EMI No</label><select id="gpEmi-${who}">${opts}</select></div>
-    <div class="form-row"><label>Paid Date</label><input type="date" id="gpDate-${who}" value="${today}" max="${today}"></div></div>
+    <div class="form-row"><label>Paid Date</label><input type="date" id="gpDate-${who}" value="" max="${today}"></div></div>
     <div class="form-row"><label>Amount (₹)</label><input type="number" id="gpAmt-${who}" value="${c.amount || ''}" inputmode="numeric"></div>
     <div class="form-row"><label>Note (optional)</label><input type="text" id="gpNote-${who}" maxlength="120"></div>
     <div id="gpErr-${who}" style="display:none;color:var(--red-t,#c0392b);font-size:12px;margin-bottom:6px;"></div>
@@ -32890,7 +32890,7 @@ function dsrOpenReturnOnly(who, idx) {
   dateEl.max = todayYmd;
   const bill = (isBulk ? idx : [idx]).map(i => dsrYmdOrEmpty(((list[i] || {}).prefill && list[i].prefill.billDate) || (list[i] || {}).billDate)).filter(Boolean).sort().pop() || '';
   if (bill) dateEl.min = bill; else dateEl.removeAttribute('min');
-  dateEl.value = todayYmd;
+  dateEl.value = '';
   dsrDestRender_('roDestBox', (isBulk ? idx : [idx]).map(i => list[i]).filter(Boolean), isAdm);
   openModal('returnOnlyModal');
 }
@@ -33003,7 +33003,7 @@ function dsrOpenReturnReplace(who, idx) {
       rdWrap.style.display = '';
       rdEl.max = today;
       if (rm.billDate) rdEl.min = rm.billDate;
-      rdEl.value = today;
+      rdEl.value = '';
       dsrDestRender_(`dsrfReturnTo-${who}`, rm.bulk, isAdm);
     }
 
@@ -33042,7 +33042,7 @@ function dsrCancelReturnReplace(who) {
     if (!el) return;
     el.readOnly = false; el.removeAttribute('tabindex');
     el.style.background = ''; el.style.cursor = ''; el.style.pointerEvents = '';
-    el.value = base === 'dsrfBillDate' ? toYMD(new Date()) : '';   // back to a clean normal entry form
+    el.value = '';   // back to a clean normal entry form
   });
   const rdWrap = document.getElementById(`dsrfReturnDateWrap-${who}`);
   if (rdWrap) rdWrap.style.display = 'none';
@@ -33708,7 +33708,7 @@ function dsrfConfirmSubmit(who, evt) {
         // see renderDsrEntryForm) — guard both so a missing element there doesn't throw
         // and skip the rest of this reset.
         const billNoEl2 = document.getElementById('dsrfBillNo-' + who); if (billNoEl2) billNoEl2.value = '';
-        document.getElementById('dsrfBillDate-' + who).value = toYMD(new Date());
+        document.getElementById('dsrfBillDate-' + who).value = '';
         const payBtn = document.getElementById('dsrfBtnPurchased-' + who);
         if (payBtn) dsrfSetPayStatus(who, 'Purchased', payBtn);
       } else {
@@ -36922,8 +36922,8 @@ document.getElementById('empPassInput').addEventListener('keypress', e => { if(e
 document.getElementById('adminPassInput').addEventListener('keypress', e => { if(e.key==='Enter') adminLogin(); });
 
 const todayInit = todayYMD();
-document.getElementById('applyStartDate').value = todayInit;
-document.getElementById('applyEndDate').value = todayInit;
+document.getElementById('applyStartDate').value = '';
+document.getElementById('applyEndDate').value = '';
 
 updateConnStatus();
 
