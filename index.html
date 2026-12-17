@@ -2431,8 +2431,8 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
           <div class="form-row" id="halfDayRow" style="display:none;">
             <label>Half Day Slot</label>
             <select id="applyHalfDay">
-              <option value="First Half (Morning)">First Half (Morning)</option>
-              <option value="Second Half (Afternoon)">Second Half (Afternoon)</option>
+              <option value="First Half">First Half</option>
+              <option value="Second Half">Second Half</option>
             </select>
           </div>
         </div>
@@ -5322,8 +5322,8 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
     <div class="form-row" id="modifyHalfDayRow" style="display:none;">
       <label>Half Day Slot</label>
       <select id="modifyHalfDay">
-        <option value="First Half (Morning)">First Half (Morning)</option>
-        <option value="Second Half (Afternoon)">Second Half (Afternoon)</option>
+        <option value="First Half">First Half</option>
+        <option value="Second Half">Second Half</option>
       </select>
     </div>
     <div class="form-row"><label>Reason for Modification <span id="frqStarModifyReason">*</span></label><textarea id="modifyReason" rows="2" placeholder="Why are you modifying?"></textarea></div>
@@ -5358,8 +5358,8 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
     <div class="form-row" id="adminModifyHalfDayRow" style="display:none;">
       <label>Half Day Slot</label>
       <select id="adminModifyHalfDay">
-        <option value="First Half (Morning)">First Half (Morning)</option>
-        <option value="Second Half (Afternoon)">Second Half (Afternoon)</option>
+        <option value="First Half">First Half</option>
+        <option value="Second Half">Second Half</option>
       </select>
     </div>
     <div class="form-row">
@@ -10475,8 +10475,8 @@ function addMixedDateRow() {
     <div class="form-row" id="mixedHalfWrap-${idx}" style="display:none;flex:1 1 100%;margin-bottom:0;">
       <label>Half Day Slot *</label>
       <select id="mixedHalf-${idx}">
-        <option value="First Half (Morning)">First Half (Morning)</option>
-        <option value="Second Half (Afternoon)">Second Half (Afternoon)</option>
+        <option value="First Half">First Half</option>
+        <option value="Second Half">Second Half</option>
       </select>
     </div>
   `;
@@ -10910,7 +10910,7 @@ function sciPrefillApply_(items) {
       const md = document.getElementById('applyLeaveMode');
       if (md) { md.value = full ? 'Full Day' : 'Half Day'; if (typeof onModeChange === 'function') onModeChange(); }
       const hd = document.getElementById('applyHalfDay');
-      if (hd && !full) hd.value = x.session === 'Morning' ? 'First Half (Morning)' : 'Second Half (Afternoon)';
+      if (hd && !full) hd.value = x.session === 'Morning' ? 'First Half' : 'Second Half';
       toast('Date filled — choose Leave Type and Submit', 'info');
     } catch (e) {}
   }, 400);
@@ -13212,7 +13212,7 @@ function resetApplyForm() {
   document.getElementById('applyStartDateMulti').value = todayYMD();
   document.getElementById('applyEndDate').value = todayYMD();
   document.getElementById('applyLeaveMode').value = 'Full Day';
-  document.getElementById('applyHalfDay').value = 'First Half (Morning)';
+  document.getElementById('applyHalfDay').value = 'First Half';
   document.getElementById('applyAuthMetCheck').checked = false;
   document.getElementById('authWhoRow').style.display = 'none';
   document.querySelectorAll('.auth-who-check').forEach(cb => cb.checked = false);
