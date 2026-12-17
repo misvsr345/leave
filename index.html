@@ -5740,6 +5740,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
     </div>
     <div class="form-row"><label>Return Date</label><input type="date" lang="en-GB" id="roDate"></div>
     <div style="font-size:12px;font-weight:700;margin:6px 0 4px;">Item goes back to (stock)</div><div id="roDestBox"></div>
+    <div id="roPhotoBox"></div>
     <div style="display:flex;gap:10px;margin-top:14px;">
       <button class="btn-secondary" style="flex:1;" onclick="closeModal('returnOnlyModal')">Cancel</button>
       <button class="btn-primary" style="flex:1;" id="roSubmitBtn" onclick="dsrReturnOnlySubmit_()">↩️ Return Item</button>
@@ -32788,16 +32789,19 @@ async function dsrFillReturnToSelect_(selectId) {
 // Where does each returned item go? Only two choices per item: Main Hub (default) or the counter it was sold from.
 // The item's own counter is read from Stock (lookup); the server also resolves it ("ORIGINAL"), so it works even
 // when the name could not be loaded here.
-function dsrDestRender_(boxId, items, isAdm) {
+async function dsrDestRender_(boxId, items, isAdm) {
   const box = document.getElementById(boxId);
   if (!box) return;
+  // Counter choices: Main Hub (default), its own counter, or any counter the portal knows.
+  const counterNames = await dsrReturnCounters_().catch(() => []);
+  const cOpts = (counterNames || []).filter(c => c).map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('');
   const rows = items.map((r, i) => {
     r._destId = boxId + '-' + i;
     const lbl = escHtml(dsrItemLabel_(r, isAdm));
     if (!r.tagNo || String(r.tagNo).toLowerCase() === 'restricted') {
       return `<div class="form-row"><label>${lbl}</label><div style="font-size:12px;color:var(--text3);">No tag on this item - nothing goes back to stock.</div></div>`;
     }
-    return `<div class="form-row"><label>${lbl}</label><select id="${r._destId}" class="uniform-select"><option value="">Main Hub</option><option value="ORIGINAL">Its own counter (checking...)</option></select></div>`;
+    return `<div class="form-row"><label>${lbl}</label><select id="${r._destId}" class="uniform-select"><option value="">Main Hub</option><option value="ORIGINAL">Its own counter (checking...)</option>${cOpts}</select></div>`;
   }).join('');
   const all = items.length > 1
     ? `<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;"><button type="button" class="btn-sm" onclick="dsrDestAll_('${boxId}','')">All to Main Hub</button><button type="button" class="btn-sm" onclick="dsrDestAll_('${boxId}','ORIGINAL')">All to their own counters</button></div>` : '';
@@ -32891,8 +32895,32 @@ function dsrOpenReturnOnly(who, idx) {
   const bill = (isBulk ? idx : [idx]).map(i => dsrYmdOrEmpty(((list[i] || {}).prefill && list[i].prefill.billDate) || (list[i] || {}).billDate)).filter(Boolean).sort().pop() || '';
   if (bill) dateEl.min = bill; else dateEl.removeAttribute('min');
   dateEl.value = '';
+  window.__roPhotos = {}; window.__roPhotoNeed = null;
+  const roPb = document.getElementById('roPhotoBox'); if (roPb) roPb.innerHTML = '';
   dsrDestRender_('roDestBox', (isBulk ? idx : [idx]).map(i => list[i]).filter(Boolean), isAdm);
   openModal('returnOnlyModal');
+}
+// Photo is mandatory when a tagged item goes back INTO stock. Asked only when the server refuses a return for lack of a photo.
+function roPhotoAsk_(rowKey, tagNo) {
+  window.__roPhotoNeed = { rowKey: rowKey, tagNo: tagNo };
+  const box = document.getElementById('roPhotoBox');
+  if (!box) return;
+  box.innerHTML = '<div class="form-row"><label>Photo For Tag ' + escHtml(tagNo) + ' (Required To Put It Back In Stock)</label>' +
+    '<div><label class="nc-ph-btn">📷 Upload Image<input type="file" id="roPhotoInput" accept="image/*" onchange="roPhotoChanged()"></label> ' +
+    '<span id="roPhotoState" style="font-size:12px;color:var(--text3);">No Photo Yet</span></div></div>';
+}
+function roPhotoChanged() {
+  const f = document.getElementById('roPhotoInput');
+  const file = f && f.files && f.files[0];
+  if (!file || !window.__roPhotoNeed) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    window.__roPhotos = window.__roPhotos || {};
+    window.__roPhotos[window.__roPhotoNeed.rowKey] = reader.result;
+    const st = document.getElementById('roPhotoState');
+    if (st) st.textContent = 'Photo Ready - Press Return Item Again.';
+  };
+  reader.readAsDataURL(file);
 }
 async function dsrReturnOnlySubmit_() {
   const ctx = window.__roCtx || {};
@@ -32909,6 +32937,7 @@ async function dsrReturnOnlySubmit_() {
   btn.disabled = true; btn.textContent = 'Processing...';
   const done = [], failed = [];
   let lastResult = {};
+  let photoNeed = null;
   try {
     const ordered = dsrBulkOrder_(items);
     for (let k = 0; k < ordered.length; k++) {
@@ -32916,12 +32945,19 @@ async function dsrReturnOnlySubmit_() {
       btn.textContent = 'Processing ' + (k + 1) + ' of ' + ordered.length + '...';
       let result;
       try {
-        result = await dsrPostJson_({ action: 'returnOnly', oldRowNum: r.rowNum, oldSourceSheet: r.sourceSheet, rowKey: r.rowKey || '', returnDate, processedBy, toCounter: dsrDestValue_(r) });
+        result = await dsrPostJson_({ action: 'returnOnly', oldRowNum: r.rowNum, oldSourceSheet: r.sourceSheet, rowKey: r.rowKey || '', returnDate, processedBy, toCounter: dsrDestValue_(r), photo: (window.__roPhotos || {})[r.rowKey] || '' });
       } catch (e) { result = { status: 'error', message: 'Network error - ' + e.message }; }
       if (result.status === 'success') { done.push(r); lastResult = result; }
+      else if (result.code === 'PHOTO_REQUIRED') { photoNeed = { rowKey: r.rowKey, tagNo: r.tagNo }; failed.push({ r, msg: result.message || 'failed' }); break; }
       else { failed.push({ r, msg: result.message || 'failed' }); break; }   // stop at the first failure: the rest are untouched
     }
   } finally { btn.disabled = false; btn.textContent = '↩️ Return Item'; }
+  if (photoNeed && !done.length) {
+    // Nothing was returned yet: keep the modal open and ask for the photo right here.
+    roPhotoAsk_(photoNeed.rowKey, photoNeed.tagNo);
+    toast('Photo Is Required For Tag ' + photoNeed.tagNo + '. Upload It Below And Press Return Item Again.', 'error');
+    return;
+  }
   const notTried = items.length - done.length - failed.length;
   closeModal('returnOnlyModal');
   if (window.__soldRetCtx_ && done.length && done.some(r => stockNormTag(r.tagNo || '') === stockNormTag(window.__soldRetCtx_.tag || ''))) { dsrSoldTagAfterReturn_(lastResult.stockNote || ''); }
