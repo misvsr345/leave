@@ -2525,7 +2525,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
         <div class="form-row">
           <div class="form-group" style="flex:1;">
             <label>Year</label>
-            <select id="evtEmpYear" onchange="renderEventsBrowser('emp')"></select>
+            <select id="evtEmpYear" onchange="evtYearChanged_('emp')"></select>
           </div>
           <div class="form-group" style="flex:1;">
             <label>Month</label>
@@ -3424,7 +3424,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
         <div class="form-row">
           <div class="form-group" style="flex:1;">
             <label>Year</label>
-            <select id="evtAdminYear" onchange="renderEventsBrowser('admin')"></select>
+            <select id="evtAdminYear" onchange="evtYearChanged_('admin')"></select>
           </div>
           <div class="form-group" style="flex:1;">
             <label>Month</label>
@@ -11537,7 +11537,7 @@ async function fmLoad_() {
     const res = await jsonpReliable(Object.assign({ page: 'listFormPendingAPI' }, pwrCaller_()));
     if (!res || !res.ok) throw new Error((res && res.error) || 'Could not load');
     const items = res.items || [];
-    if (!items.length) { body.innerHTML = 'Everyone has filled the form. 👍'; return; }
+    if (!items.length) { body.innerHTML = 'Everyone has filled the form. 👍'; fmWelcomeCount_(); return; }
     const st = i => !i.hasEmail ? '<span style="color:#b3261e;">No e-mail</span>'
       : i.state === 'sent' ? 'Sent ' + escHtml_(i.sentAt)
       : i.state === 'due' ? '<span style="color:#b3261e;">Sent ' + escHtml_(i.sentAt) + ' — not filled</span>' : 'Not sent';
@@ -11553,7 +11553,34 @@ async function fmLoad_() {
     }
     const ab = document.getElementById('fmAllBtn'); if (ab && !(res.needCount > 0)) ab.remove();
     else if (ab) ab.textContent = '📨 Send To All (' + res.needCount + ')';
+    fmWelcomeCount_();
   } catch (e) { body.innerHTML = '<span style="color:var(--red);">' + escHtml_(e.message || 'Could not load') + '</span>'; }
+}
+// Welcome mail: sends to employees who filled the form but have not got the welcome mail yet (MIS only).
+async function fmWelcomeCount_() {
+  const btns = document.getElementById('fmBtns'); if (!btns) return;
+  let b = document.getElementById('fmWelcomeBtn');
+  try {
+    const r = await jsonpReliable(Object.assign({ page: 'welcomeSendPendingAPI', dryRun: '1' }, pwrCaller_()));
+    const n = (r && r.ok) ? (r.count || 0) : 0;
+    if (!n) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement('button'); b.id = 'fmWelcomeBtn'; b.className = 'btn-primary'; b.style.flex = '1';
+      b.onclick = fmWelcomeSend_; btns.insertBefore(b, btns.firstChild);
+    }
+    b.textContent = '👋 Send Welcome Mail (' + n + ')';
+  } catch (e) { /* non-fatal */ }
+}
+async function fmWelcomeSend_() {
+  if (!confirm('Send the welcome mail (Open VSR Connect and WhatsApp buttons) to every employee who filled the form and has not received it yet?')) return;
+  const b = document.getElementById('fmWelcomeBtn');
+  if (b) { b.disabled = true; b.textContent = 'Sending...'; }
+  try {
+    const r = await jsonpReliable(Object.assign({ page: 'welcomeSendPendingAPI' }, pwrCaller_()));
+    if (!r || !r.ok) toast((r && r.error) || 'Could not send', 'error');
+    else toast('✅ ' + (r.message || 'Sent'), 'success');
+  } catch (e) { toast('Connection error. Try again.', 'error'); }
+  fmWelcomeCount_();
 }
 function fmCopyLink_() {
   const url = 'https://docs.google.com/forms/d/e/1FAIpQLSdBwNTIQFTo-yvRlP35BxlLaGX7y7MkQZb-v3eL5m2J9iQA2w/viewform';
@@ -15221,6 +15248,11 @@ function clearCalSelection(who) {
 // EVENTS BROWSER — full year/month/date view of every event (leaves,
 // birthdays, anniversaries) across the whole system, for everyone.
 // ══════════════════════════════════════
+function evtYearChanged_(who) {
+  document.getElementById(who === 'emp' ? 'evtEmpMonth' : 'evtAdminMonth').value = '-1';
+  renderEventsBrowser(who);
+}
+
 function initEventsBrowser(who) {
   const yearSelId = who === 'emp' ? 'evtEmpYear' : 'evtAdminYear';
   const yearSel = document.getElementById(yearSelId);
@@ -15232,7 +15264,7 @@ function initEventsBrowser(who) {
     }
     yearSel.innerHTML = html;
     const monthSelId = who === 'emp' ? 'evtEmpMonth' : 'evtAdminMonth';
-    document.getElementById(monthSelId).value = new Date().getMonth();
+    document.getElementById(monthSelId).value = '-1';
   }
   renderEventsBrowser(who);
 }
@@ -15544,6 +15576,7 @@ function ensureDirectEmpCache_(onInstant) {
         if (res && res.ok !== false && Array.isArray(emps) && emps.length) {
           directEmpCache = emps;
           try { localStorage.setItem('vsrGoldEmpListCache_directEmpList', JSON.stringify({ employees: emps, savedAt: Date.now() })); } catch (e) {}
+          try { window.dispatchEvent(new Event('directEmpListUpdated')); } catch (e) {}
         }
       }).catch(() => {});
     }
@@ -16478,6 +16511,19 @@ function _sectionMasterCascade_(sectionName, checked) {
 // v-fix (request) —
 // now shares directEmpCache/ensureDirectEmpCache_ with every other
 // employee dropdown instead of its own 'settingsEmpList' cache key.
+// Rebuilds the Settings → Employee Access dropdown from the latest list, keeping the current pick.
+function rebuildSettingsEmpSelect_() {
+  const sel = document.getElementById('settingsEmpSelect');
+  if (!sel || sel.dataset.loaded !== '1') return;
+  const current = sel.value;
+  window.__settingsEmpList = directEmpCache;
+  sel.innerHTML = '<option value="">-- Select Employee --</option>' +
+    '<option value="__ALL__">🌐 All Employees</option>' +
+    directEmpCache.map(e => `<option value="${escJs(e.empId)}">${e.name} (${e.empId})</option>`).join('');
+  if (current) sel.value = current;
+}
+window.addEventListener('directEmpListUpdated', () => { try { rebuildSettingsEmpSelect_(); } catch (e) {} });
+
 async function loadSettingsEmpList() {
   const sel = document.getElementById('settingsEmpSelect');
   if (sel.dataset.loaded === '1') return;
@@ -18356,6 +18402,8 @@ function newEmpMakeSelect_(id, list) {
   el.replaceWith(sel);
 }
 
+function isRetailDeptFe_(d) { return String(d || '').trim().toLowerCase() === 'retail'; }
+
 async function submitNewEmployee() {
   const empId = document.getElementById('newEmpId').value.trim();
   const empName = document.getElementById('newEmpName').value.trim();
@@ -18368,6 +18416,8 @@ async function submitNewEmployee() {
   const mobile = ''; // filled later by the employee in the details form
 
   if (!empId || !empName) { toast('Employee ID and Name are required', 'error'); return; }
+  // Targets are asked only for Retail (sales section) employees; everyone else is saved straight away.
+  if (!isRetailDeptFe_(department)) { submitNewEmployeeGo_(); return; }
   // Popup before saving: set this month's Loyalty / Golden targets for the new employee (they are added to the Target sheet automatically).
   const mon = new Date(); const monStr = String(mon.getMonth() + 1).padStart(2, '0') + '/' + mon.getFullYear();
   slOpenModal(`<div class="modal-title">🎯 Targets for ${escHtml(properCase(empName))}</div>
@@ -18417,6 +18467,9 @@ async function submitNewEmployeeGo_() {
     const resultEl = document.getElementById('newEmployeeResult');
     if (res.ok) {
       toast(res.message || 'Employee added', 'success');
+      // Refresh the shared employee list now, so the new name shows in Employee Access and other dropdowns.
+      __directEmpRefreshed_ = false; __directEmpCachePromise = null;
+      ensureDirectEmpCache_().catch(() => {});
       const rows = Object.entries(res.results || {}).map(([k, v]) =>
         `<tr><td style="padding:4px 8px;font-size:11.5px;">${k}</td><td style="padding:4px 8px;font-size:11.5px;">${v === 'ok' ? '✅' : '⚠️ ' + v}</td></tr>`
       ).join('');
@@ -18435,6 +18488,19 @@ async function submitNewEmployeeGo_() {
 // Popped up once per admin login (and every 3hrs while logged in) —
 // reminds MIS/Director that a new employee added via the form above is
 // still blocked from logging in until permissions are set for them.
+// Opens Settings → Employee Access with the picked employee already selected.
+function pendingPermGoAccess_(empId) {
+  const m = document.getElementById('pendingPermSetupModal'); if (m) m.remove();
+  showAdminPage('settings');
+  switchSettingsTab('emp');
+  ensureDirectEmpCache_().then(() => loadSettingsEmpList()).then(() => {
+    const sel = document.getElementById('settingsEmpSelect');
+    if (!sel) return;
+    sel.value = empId;
+    if (sel.value === empId) onSettingsEmpSelected();
+  }).catch(() => {});
+}
+
 async function checkPendingPermSetup_() {
   if (state.isRestrictedAdmin) return; // only MIS/Director can act on this anyway
   try {
@@ -18445,7 +18511,7 @@ async function checkPendingPermSetup_() {
     const existing = document.getElementById('pendingPermSetupModal');
     if (existing) existing.remove();
 
-    const rowsHtml = pending.map(p => `<li style="margin-bottom:4px;">${properCase(p.empName)} (ID ${p.empId})</li>`).join('');
+    const rowsHtml = pending.map(p => `<li style="margin-bottom:6px;list-style:none;"><button class="btn-secondary" style="width:auto;padding:4px 10px;font-size:12px;" onclick="pendingPermGoAccess_('${escJs(p.empId)}')">${properCase(p.empName)} (ID ${p.empId}) ›</button></li>`).join('');
     const div = document.createElement('div');
     div.id = 'pendingPermSetupModal';
     div.className = 'modal-overlay show';
