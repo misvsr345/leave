@@ -5219,6 +5219,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
         </p>
         <div class="form-row"><label>Employee ID</label><input type="number" id="newEmpId" placeholder="Auto-suggested"></div>
         <div class="form-row"><label>Name</label><input type="text" id="newEmpName" placeholder="Full name"></div>
+        <div class="form-row"><label>Email <span style="color:#b3261e;">*</span></label><input type="email" id="newEmpEmail" placeholder="name@example.com" required></div>
         <div class="form-row"><label>Department</label><input type="text" id="newEmpDept" placeholder="e.g. Retail"></div>
         <div class="form-row"><label>Designation</label><input type="text" id="newEmpDesignation" placeholder="e.g. Sales Associate"></div>
         <div class="form-row"><label>Counter</label><input type="text" id="newEmpCounter" placeholder="e.g. Bangle &amp; Chain Counter"></div>
@@ -18322,7 +18323,7 @@ function loadBackendSheetsPage() {
 // full list and why Employee_Granular_Perms is deliberately skipped.
 // ══════════════════════════════════════
 async function loadNewEmployeePage() {
-  ['newEmpName','newEmpDept','newEmpDesignation','newEmpCounter','newEmpPassword'].forEach(id => {
+  ['newEmpName','newEmpEmail','newEmpDept','newEmpDesignation','newEmpCounter','newEmpPassword'].forEach(id => {
     const el = document.getElementById(id); if (el) el.value = '';
   });
   const qtyEl = document.getElementById('newEmpQuota'); if (qtyEl) qtyEl.value = 3;
@@ -18363,7 +18364,8 @@ async function submitNewEmployee() {
   const counter = document.getElementById('newEmpCounter').value.trim();
   const monthlyQuota = document.getElementById('newEmpQuota').value.trim();
   const password = document.getElementById('newEmpPassword').value.trim();
-  const email = '', mobile = ''; // filled later by the employee in the details form
+  const email = (document.getElementById('newEmpEmail')?.value || '').trim(); // mandatory: checked by the backend
+  const mobile = ''; // filled later by the employee in the details form
 
   if (!empId || !empName) { toast('Employee ID and Name are required', 'error'); return; }
   // Popup before saving: set this month's Loyalty / Golden targets for the new employee (they are added to the Target sheet automatically).
@@ -18387,7 +18389,8 @@ async function submitNewEmployeeGo_() {
   const counter = document.getElementById('newEmpCounter').value.trim();
   const monthlyQuota = document.getElementById('newEmpQuota').value.trim();
   const password = document.getElementById('newEmpPassword').value.trim();
-  const email = '', mobile = ''; // filled later by the employee in the details form
+  const email = (document.getElementById('newEmpEmail')?.value || '').trim(); // mandatory: checked by the backend
+  const mobile = ''; // filled later by the employee in the details form
 
   const btn = document.querySelector('#admin-new-employee .btn-primary');
   if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
