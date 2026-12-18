@@ -18332,6 +18332,27 @@ async function loadNewEmployeePage() {
     const idEl = document.getElementById('newEmpId');
     if (res.ok && idEl) idEl.value = res.suggestedEmpId;
   } catch (e) { /* non-fatal — MIS can type the ID themselves */ }
+  try {
+    const opt = await jsonpReliable({ page: 'adminNewEmpOptionsAPI' });
+    if (opt && opt.ok && opt.options) {
+      newEmpMakeSelect_('newEmpDept', opt.options.departments);
+      newEmpMakeSelect_('newEmpDesignation', opt.options.designations);
+      newEmpMakeSelect_('newEmpCounter', opt.options.counters);
+    }
+  } catch (e) { /* non-fatal — the typed boxes stay */ }
+}
+
+// Turns a typed box into an A–Z dropdown. Keeps the typed box when the list is empty.
+function newEmpMakeSelect_(id, list) {
+  const el = document.getElementById(id);
+  if (!el || !list || !list.length) return;
+  const opts = '<option value="">-- Select --</option>' + list.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
+  if (el.tagName === 'SELECT') { el.innerHTML = opts; return; }
+  const sel = document.createElement('select');
+  sel.id = id;
+  sel.className = 'uniform-select';
+  sel.innerHTML = opts;
+  el.replaceWith(sel);
 }
 
 async function submitNewEmployee() {
