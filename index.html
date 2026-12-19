@@ -6356,6 +6356,28 @@ function fmtNum(n) {
 // .dsr-items-table used elsewhere in this app. Pass an array of
 // [label, value] pairs; a pair whose value is empty/null/undefined is
 // silently skipped so optional fields don't leave a blank row.
+// Review-preview rows for one date segment: date (with weekday), session and day count,
+// each on its own row. Multi-segment leaves get numbered labels (Date 1, Session 1, Days 1).
+function leaveSegRows_(s, i, n) {
+  const sfx = n > 1 ? ' ' + (i + 1) : '';
+  const wd = ymd => {
+    const p = String(ymd || '').substring(0, 10).split('-');
+    if (p.length !== 3) return '';
+    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { weekday: 'long' });
+  };
+  const isHalf = s.leaveMode === 'Half Day';
+  const days = isHalf ? 0.5 : (Math.round((new Date(s.endDate) - new Date(s.startDate)) / 86400000) + 1);
+  const dateVal = s.startDate === s.endDate
+    ? `${fmtDMY(s.startDate)} (${wd(s.startDate)})`
+    : `${fmtDMY(s.startDate)} (${wd(s.startDate)}) → ${fmtDMY(s.endDate)} (${wd(s.endDate)})`;
+  const sessVal = `${s.leaveMode}${s.halfDay ? ' (' + s.halfDay + ')' : ''}`;
+  return [
+    ['Date' + sfx, dateVal],
+    ['Session' + sfx, sessVal],
+    ['Days' + sfx, fmtNum(days) + ' day(s)']
+  ];
+}
+
 function pvRows(pairs) {
   return pairs
     .filter(p => p[1] !== undefined && p[1] !== null && p[1] !== '')
@@ -7116,6 +7138,50 @@ setTimeout(() => { try { checkAbsentNoticePopup_(); } catch (e) {} }, 20000);
 setInterval(() => { try { checkAbsentNoticePopup_(); } catch (e) {} }, 5 * 60 * 1000);
 setTimeout(() => { try { checkLoyaltySetApprovedPopup_(); } catch (e) {} }, 15000);
 setInterval(() => { try { checkLoyaltySetApprovedPopup_(); } catch (e) {} }, 5 * 60 * 1000);
+// ── Loyalty: when MIS validates a card, the employee gets one popup per card (Home page only), showing the balance cards still needed for the next set ──
+function checkLoyValidCardPopup_() {
+  if (state.__loginKind !== 'emp' || !state.empName) return;
+  jsonpReliable({ page: 'loyValidCardsAPI', empName: state.empName }).then(res => {
+    if (!res || !res.ok || !res.items) return;
+    const key = 'loyValidSeen_' + state.empName.trim().toLowerCase();
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+    // first time on this device: cards already validated are marked as seen, no popup for them
+    if (!localStorage.getItem(key + '_init')) {
+      try { localStorage.setItem(key + '_init', '1'); localStorage.setItem(key, JSON.stringify(res.items.map(i => i.key))); } catch (e) {}
+      return;
+    }
+    window.__loyValidQueued_ = window.__loyValidQueued_ || {};
+    res.items.filter(it => seen.indexOf(it.key) === -1 && !window.__loyValidQueued_[it.key]).forEach(it => {
+      window.__loyValidQueued_[it.key] = true;
+      _queueAutoPopup_(() => showLoyValidCardPopup_(it, res, key));
+    });
+  }).catch(() => {});
+}
+function showLoyValidCardPopup_(it, res, key) {
+  const old = document.getElementById('loyValidCardPopup'); if (old) old.remove();
+  const rem = Number(res.remainingForNextSet) || 0;
+  const remTxt = rem === 0
+    ? 'Your current set is complete and is waiting for MIS approval.'
+    : 'Cards still needed for your next set: <b>' + rem + '</b>';
+  const d = document.createElement('div'); d.id = 'loyValidCardPopup'; d.className = 'modal-overlay show';
+  d.innerHTML = '<div class="modal-box" style="max-width:360px;position:relative;">'
+    + '<button onclick="loyValidCardClose_(\'' + escJs(key) + '\', \'' + escJs(it.key) + '\', true)" title="Close" '
+    + 'style="position:absolute;top:6px;right:8px;background:none;border:none;font-size:18px;cursor:pointer;line-height:1;">&#10005;</button>'
+    + '<div class="modal-title">✅ Card Validated</div>'
+    + '<div style="font-size:13px;line-height:1.6;margin:8px 0;">Loyalty card <b>' + escHtml_(it.label) + '</b> has been validated by MIS and is counted toward your incentive.</div>'
+    + '<div style="font-size:13px;line-height:1.6;margin:8px 0;">' + remTxt + '</div>'
+    + '<div style="display:flex;gap:8px;"><button class="btn-primary" style="flex:1;" onclick="loyValidCardClose_(\'' + escJs(key) + '\', \'' + escJs(it.key) + '\', false)">OK</button></div></div>';
+  document.body.appendChild(d);
+}
+function loyValidCardClose_(key, itemKey, fromX) {
+  if (fromX && !confirm('This popup will not come again for this card. Close it?')) return;
+  try { const arr = JSON.parse(localStorage.getItem(key) || '[]'); if (arr.indexOf(itemKey) === -1) arr.push(itemKey); localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {}
+  const d = document.getElementById('loyValidCardPopup'); if (d) d.remove();
+  _drainAutoPopupQueue_();
+}
+setTimeout(() => { try { checkLoyValidCardPopup_(); } catch (e) {} }, 18000);
+setInterval(() => { try { checkLoyValidCardPopup_(); } catch (e) {} }, 5 * 60 * 1000);
 
 // ── One auto popup on screen at a time (Home page): any other popup that appears while one is already open waits in the queue ──
 (function vsrOnePopupGuard_() {
@@ -11470,11 +11536,7 @@ function leaveShowPreview(d) {
   // v-fix (request) — table rows instead of
   // the old prose lines; each date segment gets its own "Dates" row so a
   // Multi-Segment leave still shows every range, just as table rows now.
-  const segTableRows = segsForPreview.map((s, i) => {
-    const days = s.leaveMode === 'Half Day' ? 0.5 : (Math.round((new Date(s.endDate) - new Date(s.startDate)) / 86400000) + 1);
-    const lbl = segsForPreview.length > 1 ? ('Dates ' + (i + 1)) : 'Dates';
-    return [lbl, `${fmtDMY(s.startDate)}${s.startDate !== s.endDate ? ' → ' + fmtDMY(s.endDate) : ''} — <b>${s.leaveMode}${s.halfDay ? ' (' + s.halfDay + ')' : ''}</b> — ${days} day(s)`];
-  });
+  const segTableRows = segsForPreview.flatMap((s, i) => leaveSegRows_(s, i, segsForPreview.length));
   div.innerHTML = `<div class="modal-box" style="max-width:400px;max-height:88vh;overflow-y:auto;"><button class="modal-close-x" onclick="document.getElementById('leavePreviewModal').remove()" title="Close">✕</button>
     <div class="modal-title">✅ Review Before Submitting</div>
     <div class="dsr-receipt-card" style="margin-top:10px;">
@@ -13201,13 +13263,16 @@ function showMultiSegmentResultPopup(res) {
   const segs = res.segments || [];
   // v-fix (request) — table rows instead of
   // the old prose lines.
-  const rows = segs.map(s => {
-    const dateLabel = fmtDMY(s.startDate) + (s.halfDay ? ' (' + s.leaveMode + ' — ' + s.halfDay + ')' : ' — ' + s.leaveMode);
-    if (s.ok) {
-      return `<tr><td>${dateLabel}</td><td>✅ <b>${s.status}</b>${s.leaveId ? ' · ' + s.leaveId : ''}</td></tr>`;
-    }
-    return `<tr><td>${dateLabel}</td><td style="color:var(--red);">❌ Failed — ${s.reason || 'Unknown error'}</td></tr>`;
-  }).join('');
+  // Each date: Date (with weekday), Session, Days, then its own Result row — one value per row.
+  const rowsPairs = segs.flatMap((s, i) => {
+    const base = leaveSegRows_(Object.assign({}, s, { endDate: s.endDate || s.startDate }), i, segs.length);
+    const sfx = segs.length > 1 ? ' ' + (i + 1) : '';
+    const result = s.ok
+      ? `✅ <b>${s.status}</b>${s.leaveId ? ' · ' + s.leaveId : ''}`
+      : `<span style="color:var(--red);">❌ Failed — ${s.reason || 'Unknown error'}</span>`;
+    return base.concat([['Result' + sfx, result]]);
+  });
+  const rows = pvRows(rowsPairs);
 
   const allOk = res.failCount === 0;
   const namePrefix = res.empName ? (res.empName + ' — ') : '';
@@ -15839,10 +15904,7 @@ function directShowPreview() {
   const segDays = s => s.leaveMode === 'Half Day' ? 0.5 : (Math.round((new Date(s.endDate) - new Date(s.startDate)) / 86400000) + 1);
   // v-fix (request) — table rows instead of
   // the old prose lines.
-  const segTableRows = c.segments.map((s, i) => {
-    const lbl = c.segments.length > 1 ? ('Dates ' + (i + 1)) : 'Dates';
-    return [lbl, `${fmtDMY(s.startDate)}${s.startDate !== s.endDate ? ' → ' + fmtDMY(s.endDate) : ''} — <b>${s.leaveMode}${s.halfDay ? ' (' + s.halfDay + ')' : ''}</b> — ${segDays(s)} day(s)`];
-  });
+  const segTableRows = c.segments.flatMap((s, i) => leaveSegRows_(s, i, c.segments.length));
   const totalDays = c.segments.reduce((sum, s) => sum + segDays(s), 0);
   const outLbl = c.outcome === 'Approved' ? '✅ Approve' : '🚫 Mark Absent';
 
@@ -20956,12 +21018,12 @@ async function confirmSubmitLoyaltyCard(evt) {
     const result = await _parseMainApiResponse(resp);
 
     if (result && result.ok) {
-      toast('✅ Card ' + result.cardNo + ' enrolled successfully', 'success');
+      toast('Card ' + result.cardNo + ' submitted for MIS validation', 'success');
       showCongratsPopup_({
         icon: '💳',
-        title: 'Submitted Successfully',
+        title: 'Card Submitted for Validation',
         type: 'loyalty',
-        msg: 'Loyalty Card enrolled successfully for <b>' + properCase(payload.custName) + '</b>.',
+        msg: 'Loyalty Card <b>#' + escHtml(String(result.cardNo)) + '</b> was sent to MIS for validation. Only MIS-validated cards are eligible for incentive, so check every detail is correct.',
         details: [
           ['Card No', result.cardNo],
           ['Card Type', payload.cardType],
@@ -21660,6 +21722,22 @@ function loadLoyaltyMyStats() {
     .then(res => {
       if (!res || !res.ok) { content.innerHTML = '<div class="empty-state"><p>' + ((res&&res.error)||'Failed to load') + '</p><button class=\"btn-secondary\" style=\"margin-top:8px;width:36px;height:36px;padding:0;border-radius:50%;font-size:16px;line-height:36px;\" onclick=\"loadLoyaltyMyStats()\" title=\"Retry\">🔄</button></div>'; return; }
       const o = res.overall;
+      // Set complete: one popup per completed set of MIS-validated cards (balance counts validated cards only).
+      if (o.status === 'Pending for Approval') {
+        const setKey = 'loySetDonePopup_' + (state.empName || '') + '_' + (o.approvedCards || 0) + '_' + Math.floor((o.balanceCards || 0) / 10);
+        let seen = false;
+        try { seen = !!localStorage.getItem(setKey); } catch (e) {}
+        if (!seen) {
+          try { localStorage.setItem(setKey, '1'); } catch (e) {}
+          _queueAutoPopup_(() => showCongratsPopup_({
+            icon: '🎉',
+            title: 'Set Complete',
+            type: 'loyalty',
+            msg: 'Your set of <b>' + escHtml(String(o.balanceCards)) + '</b> MIS-validated loyalty cards is complete. Incentive will be paid after approval.',
+            details: [['Validated cards pending approval', o.balanceCards]]
+          }));
+        }
+      }
       const lastInc = o.lastIncentive
         ? `${o.lastIncentive.date} · ${o.lastIncentive.cards} cards · ₹${fmtNum(o.lastIncentive.amount)}`
         : 'No payment yet';
