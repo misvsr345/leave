@@ -36827,7 +36827,7 @@ async function adminApprove(row, leaveId, empId) {
         // Patching reason here too — with the EXACT same text the
         // backend itself sets on approve — closes that race completely
         // instead of hoping the background refresh wins in time.
-        const approveNote = 'Approved by ' + state.adminRole + ' (' + state.adminEmail + ') via Portal';
+        const approveNote = 'Approved by ' + state.adminRole + ' via Portal';
         state.allLeaves = state.allLeaves.map(l => l.leaveId === leaveId ? Object.assign({}, l, { status: 'Approved', reason: approveNote }) : l);
         setTimeout(() => { renderPending(); renderAdminLeaves(); }, 280);
         loadAdminData(); // background refresh — NOT awaited, so a slow network can't hold the button lock hostage
