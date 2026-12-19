@@ -38456,6 +38456,13 @@ function mkrTbl_(heads, rows) {
   return '<div style="overflow:auto;"><table style="width:100%;font-size:11.5px;border-collapse:collapse;white-space:nowrap;"><tr style="text-align:left;background:#f3f4f6;">' + heads.map(h => '<th style="padding:5px 7px;">' + h + '</th>').join('') + '</tr>' +
     (rows.length ? rows.join('') : '<tr><td colspan="' + heads.length + '" style="padding:8px;opacity:.7;">Nothing found</td></tr>') + '</table></div>';
 }
+function mkrDayMatrix_(r) {
+  const days = r.days || [], mx = r.matrix || [], dt = r.dayTotals || [];
+  const heads = ['Employee'].concat(days.map(d => d.label)).concat(['Total']);
+  const body = mx.map(x => '<tr>' + mkrTd_(x.emp) + x.counts.map(c => mkrTd_(c)).join('') + mkrTd_(x.total) + '</tr>');
+  if (mx.length) body.push('<tr style="font-weight:700;background:#fffbea;">' + mkrTd_('Total') + dt.map(c => mkrTd_(c)).join('') + mkrTd_(r.grand || 0) + '</tr>');
+  return '<div class="section-hdr" style="margin-top:12px;"><span class="section-title2">Last 10 Days (Employee-wise)</span></div>' + mkrTbl_(heads, body);
+}
 function mkrTd_(v) { return '<td style="padding:5px 7px;border-top:1px solid #eee;">' + escHtml(String(v == null ? '' : v)) + '</td>'; }
 function mkrCards_(a) { return '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' + a.map(x => dpCard_(x[0], x[1], x[2] || '#f3f4f6')).join('') + '</div>'; }
 function mkrSocTxt_(r) { return [r.insta === 'Yes' ? 'Insta' : '', r.fb === 'Yes' ? 'FB' : '', r.google === 'Yes' ? 'Google' : '', r.wa === 'Yes' ? 'WA' : ''].filter(Boolean).join(', ') || '—'; }
@@ -38480,7 +38487,7 @@ async function mkrLoad_() {
       '<div class="kd-note">When a gift customer visits the store, choose <b>Purchased</b> or <b>Non-Purchased</b>.</div>';
   } else if (mode === 'emp') {
     h = mkrCards_([[sm.total, 'Entries', '#e3f2fd'], [sm.gift, 'Gifts', '#fff3cd'], [sm.purchased, 'Purchased', '#e8f5e9'], [sm.nonPurchased, 'Non-Purchased', '#fee2e2']]) +
-      mkrTbl_(['Employee', 'Entries', 'Instagram', 'Facebook', 'Google', 'WhatsApp', 'Gifts', 'Purchased', 'Non-Purch.', 'Pending'], rows.map(x => '<tr>' + mkrTd_(x.emp) + mkrTd_(x.total) + mkrTd_(x.insta) + mkrTd_(x.fb) + mkrTd_(x.google) + mkrTd_(x.wa) + mkrTd_(x.gift) + mkrTd_(x.purchased) + mkrTd_(x.nonPurchased) + mkrTd_(x.pending) + '</tr>'));
+      mkrTbl_(['Employee', 'Entries', 'Instagram', 'Facebook', 'Google', 'WhatsApp', 'Gifts', 'Purchased', 'Non-Purch.', 'Pending'], rows.map(x => '<tr>' + mkrTd_(x.emp) + mkrTd_(x.total) + mkrTd_(x.insta) + mkrTd_(x.fb) + mkrTd_(x.google) + mkrTd_(x.wa) + mkrTd_(x.gift) + mkrTd_(x.purchased) + mkrTd_(x.nonPurchased) + mkrTd_(x.pending) + '</tr>')) + mkrDayMatrix_(r);
   } else if (mode === 'addr') {
     h = mkrCards_([[r.total, 'Entries', '#e3f2fd'], [rows.length, 'Areas', '#f3f4f6']]) + mkrTbl_(['Address', 'Entries'], rows.map(x => '<tr>' + mkrTd_(x.address) + mkrTd_(x.count) + '</tr>'));
   } else if (mode === 'search') {
