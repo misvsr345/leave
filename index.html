@@ -1265,8 +1265,8 @@ select:disabled, input[type="date"]:disabled, input[type="month"]:disabled { opa
    button instead of making one button bigger than the other. */
 .pv-btn-row { display: flex; gap: 8px; align-items: stretch; }
 .pv-btn-row > button {
-  flex: 1 1 0; width: auto; min-width: 0; height: auto; margin: 0 !important;
-  white-space: normal; text-align: center; line-height: 1.25; display: flex; align-items: center; justify-content: center;
+  flex: 1 1 auto; width: auto; min-width: 0; min-height: 42px; margin: 0 !important; padding: 10px 14px;
+  white-space: nowrap; text-align: center; line-height: 1.2; display: flex; align-items: center; justify-content: center;
 }
 @media (max-width: 380px) {
   .btn-row { flex-wrap: wrap; }
