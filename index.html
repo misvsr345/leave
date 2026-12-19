@@ -15918,6 +15918,39 @@ async function submitDirectAction(outcome, evt) {
   directShowPreview();
 }
 
+// Absent History: full page (not a popup) with this employee's earlier Absent entries, so the MIS
+// can choose the Extra Deduction with the history in view. Back returns to the review popup as it was.
+function directAbsentHistOpen_() {
+  const c = window.__directPending || {};
+  if (!c.empId || c.bulkEmps) { toast('Absent History is for one employee at a time', 'error'); return; }
+  const pv = document.getElementById('directPreviewModal'); if (pv) pv.style.display = 'none';
+  const old = document.getElementById('directAbsentHistPage'); if (old) old.remove();
+  const pg = document.createElement('div');
+  pg.id = 'directAbsentHistPage';
+  pg.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:1100;overflow-y:auto;padding:12px 14px;';
+  pg.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">'
+    + '<button class="btn-sm" type="button" onclick="directAbsentHistClose_()">← Back</button>'
+    + '<b style="font-size:14px;">Absent History — ' + escHtml_(properCase(c.empName || '')) + '</b></div>'
+    + '<div id="directAbsentHistBody" style="font-size:13px;">Loading…</div>';
+  document.body.appendChild(pg);
+  jsonpReliable({ page: 'empAbsentHistoryAPI', empId: c.empId }).then(res => {
+    const body = document.getElementById('directAbsentHistBody'); if (!body) return;
+    if (!res || !res.ok) { body.innerHTML = '<div style="color:var(--red);">Could not load history. Try again.</div>'; return; }
+    const items = res.items || [];
+    body.innerHTML = items.length
+      ? '<div style="margin-bottom:8px;">Total Absent entries: <b>' + items.length + '</b></div>'
+        + dpTable_(['Date', 'Session', 'Leave ID', 'Extra Deduction'], items.map(x => [escHtml_(x.date), escHtml_(x.session), escHtml_(x.leaveId), escHtml_(x.pct)]))
+      : '<div class="empty-state">No earlier Absent entries for this employee.</div>';
+  }).catch(() => {
+    const body = document.getElementById('directAbsentHistBody');
+    if (body) body.innerHTML = '<div style="color:var(--red);">Could not load history. Try again.</div>';
+  });
+}
+function directAbsentHistClose_() {
+  const pg = document.getElementById('directAbsentHistPage'); if (pg) pg.remove();
+  const pv = document.getElementById('directPreviewModal'); if (pv) pv.style.display = '';
+}
+
 function directShowPreview() {
   const c = window.__directPending;
   if (!c) return;
@@ -15953,7 +15986,8 @@ function directShowPreview() {
     </div>
     ${c.segments.length > 1 ? '<p style="font-size:11.5px;color:var(--text3);margin:10px 0 0;">Each date is saved as its own separate leave — own row, own Leave ID and own mail.</p>' : ''}
     ${c.outcome === 'Absent' ? `<div class="form-row" style="margin-top:10px;"><label>Extra Deduction <span class="req">★</span></label>
-      <select id="directExtraPct"><option value="">-- Choose --</option><option value="0">0% (Absent days only)</option><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option></select></div>` : ''}
+      <select id="directExtraPct"><option value="">-- Choose --</option><option value="0">0% (Absent days only)</option><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option></select>
+      <button class="btn-sm" type="button" onclick="directAbsentHistOpen_()" style="margin-top:6px;">📜 Absent History</button></div>` : ''}
     <p style="font-size:11.5px;color:var(--text3);margin:10px 0;">Check every detail above. Once you tap Confirm &amp; Submit this cannot be edited from here.</p>
     <div class="pv-btn-row">
       <button class="btn-primary" style="margin-bottom:10px;" onclick="confirmDirectAction()">✅ Confirm &amp; Submit</button>
