@@ -13307,14 +13307,21 @@ function showMultiSegmentResultPopup(res) {
   const div = document.createElement('div');
   div.id = 'multiSegResultModal';
   div.className = 'modal-overlay show';
+  // v-add (request): a successful Absent result shows "Marked Absent" on top, with the employee
+  // name below it in a highlighted contrast pill. Other results keep the normal headline.
+  const isAbsentOk = allOk && segs.length > 0 && segs.every(s => String(s.status || '') === 'Absent');
+  const titleHtml = isAbsentOk
+    ? '<div class="modal-title">🚫 Marked Absent</div>'
+      + (res.empName ? '<div style="margin:10px 0 4px;"><span style="display:inline-block;background:#5b21b6;color:#fff;font-weight:800;font-size:15px;padding:6px 14px;border-radius:8px;">' + escHtml_(properCase(res.empName)) + '</span></div>' : '')
+    : '<div class="modal-title" style="' + (allOk ? '' : 'color:var(--orange);') + '">' + headline + '</div>';
   div.innerHTML = `<div class="modal-box" style="max-width:400px;max-height:88vh;overflow-y:auto;">
-    <div class="modal-title" style="${allOk ? '' : 'color:var(--orange);'}">${headline}</div>
+    ${titleHtml}
     <div class="dsr-receipt-card" style="margin-top:10px;">
       <div class="dsr-receipt-body"><table class="pv-table"><tbody>${rows}</tbody></table></div>
     </div>
     ${!allOk ? '<p style="font-size:11.5px;color:var(--text3);margin:10px 0;">Failed date(s) were not confirmed as saved — check the leave list first, then re-apply only those dates if they are not there.</p>' : ''}
     <div class="btn-row">
-      <button class="btn-primary" onclick="document.getElementById('multiSegResultModal').remove();">OK</button>
+      <button class="btn-primary" style="min-width:150px;min-height:44px;font-size:15px;padding:10px 24px;margin-left:auto;" onclick="document.getElementById('multiSegResultModal').remove();">OK</button>
     </div>
   </div>`;
   document.body.appendChild(div);
