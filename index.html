@@ -10402,17 +10402,33 @@ function renderColleaguesOnLeaveBox(box, dateList) {
     const d = normalizeDateStr(ev.date);
     if(wantedSet.has(d) && ev.name && ev.status === 'Approved') {
       if(!byDate[d]) byDate[d] = [];
-      byDate[d].push(ev.name + ' (' + formatLeaveMode(ev.leaveMode||ev.mode, ev.halfDay) + ')');
+      byDate[d].push({ name: ev.name, mode: formatLeaveMode(ev.leaveMode||ev.mode, ev.halfDay) });
     }
   });
   const dateKeys = Object.keys(byDate).sort();
   if(!dateKeys.length) { box.style.display = 'none'; return; }
 
   box.style.display = 'block';
+  // One table row per employee per date; wide tables scroll sideways so
+  // each row stays on one line on phone screens.
+  const cell = 'padding:5px 8px;border-bottom:1px solid #e3e6f0;white-space:nowrap;text-align:left;';
   let html = '<div style="font-weight:700;margin-bottom:6px;">👥 Colleagues already on approved leave:</div>';
+  html += '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;">';
+  html += '<thead><tr>'
+    + '<th style="' + cell + 'font-weight:700;">Employee</th>'
+    + '<th style="' + cell + 'font-weight:700;">Session</th>'
+    + '<th style="' + cell + 'font-weight:700;">Date</th>'
+    + '</tr></thead><tbody>';
   dateKeys.forEach(d => {
-    html += `<div style="margin-bottom:3px;">📅 <b>${fmtDMY(d)}</b> — ${byDate[d].join(', ')}</div>`;
+    byDate[d].forEach(item => {
+      html += '<tr>'
+        + '<td style="' + cell + '">' + item.name + '</td>'
+        + '<td style="' + cell + '">' + item.mode + '</td>'
+        + '<td style="' + cell + '">' + fmtDMY(d) + '</td>'
+        + '</tr>';
+    });
   });
+  html += '</tbody></table></div>';
   box.innerHTML = html;
 }
 
