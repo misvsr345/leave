@@ -1260,6 +1260,14 @@ select:disabled, input[type="date"]:disabled, input[type="month"]:disabled { opa
 .lead-submit-btn-row > button {
   flex: 1 1 0; width: auto; white-space: normal; text-align: center; line-height: 1.25;
 }
+/* v-add (request): the Review Before Submitting popups — the two buttons (Confirm & Submit / Edit,
+   OK, Submit / Edit) share the row equally: same width and same height. Long labels wrap inside the
+   button instead of making one button bigger than the other. */
+.pv-btn-row { display: flex; gap: 8px; align-items: stretch; }
+.pv-btn-row > button {
+  flex: 1 1 0; width: auto; min-width: 0; height: auto; margin: 0 !important;
+  white-space: normal; text-align: center; line-height: 1.25; display: flex; align-items: center; justify-content: center;
+}
 @media (max-width: 380px) {
   .btn-row { flex-wrap: wrap; }
   .btn-row > button { flex: 1 1 45%; }
@@ -11452,6 +11460,18 @@ try {
 vinLoad_();
 setInterval(() => { try { vinLoad_(); } catch (e) {} }, 30 * 60 * 1000);
 
+// Entry-form employee list: the shared list minus Inactive / Left / Terminated employees.
+// Used by every entry form (Direct Action, bulk list, alert target). MIS view pages keep the full list.
+function vinIsInactiveEmp_(e) {
+  const id = String((e && e.empId) || '').trim();
+  if (id && VIN_.ids.has(id)) return true;
+  const n = vinNorm_(e && e.name);
+  return !!n && VIN_.names.has(n);
+}
+function entryEmpList_() {
+  return (directEmpCache || []).filter(e => !vinIsInactiveEmp_(e));
+}
+
 // ── Approved leave mail: resend one (from the leave card) or all upcoming (Leave Tools) ──
 async function ltResendOne_(leaveId, btn) {
   if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
@@ -11558,7 +11578,7 @@ function leaveShowPreview(d) {
       <b>⚠️ Caution</b><br>Management may change or cancel any approved leave at any time, as per store needs.
       <div style="margin-top:6px;"><button class="btn-sm" style="font-size:11px;" onclick="leaveOpenRulesFromPreview_()">📜 Conditions Apply</button></div>
     </div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+    <div class="pv-btn-row">
       <button class="btn-sm" onclick="document.getElementById('leavePreviewModal').remove()">✏️ Edit</button>
       <button class="btn-sm btn-primary" onclick="confirmSubmitLeave()">✅ OK, Submit</button>
     </div>
@@ -13504,10 +13524,10 @@ function empAlertEmpListEnsure_() {
   const sel = document.getElementById('empAlertTargetEmp');
   if (sel.dataset.loaded === '1') return;
   const build = () => {
-    window.__empAlertEmpList = directEmpCache;
+    window.__empAlertEmpList = entryEmpList_();
     const current = sel.value;
     sel.innerHTML = '<option value="">-- Select Employee --</option>' +
-      directEmpCache.map(e => `<option value="${escJs(e.empId)}">${e.name}</option>`).join('');
+      entryEmpList_().map(e => `<option value="${escJs(e.empId)}">${e.name}</option>`).join('');
     if (current) sel.value = current;
     sel.dataset.loaded = '1';
   };
@@ -15695,7 +15715,7 @@ async function loadDirectActionPage() {
 function populateDirectEmpSelect() {
   const sel = document.getElementById('directEmpSelect');
   let html = '<option value="">-- Select Employee --</option>';
-  directEmpCache
+  entryEmpList_()
     .slice()
     .sort((a,b) => a.name.localeCompare(b.name))
     .forEach(emp => {
@@ -15712,7 +15732,7 @@ function onDirectBulkToggle() {
   document.getElementById('directEmpSelect').closest('.form-group').style.display = on ? 'none' : '';
   document.getElementById('directEmpMeta').style.display = on ? 'none' : '';
   if (on) {
-    document.getElementById('directBulkList').innerHTML = directEmpCache.slice().sort((a, b) => a.name.localeCompare(b.name)).map(e =>
+    document.getElementById('directBulkList').innerHTML = entryEmpList_().slice().sort((a, b) => a.name.localeCompare(b.name)).map(e =>
       `<label style="display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 0;"><input type="checkbox" class="directBulkChk" value="${escHtml_(String(e.empId))}" onchange="directBulkCount()"> ${escHtml_(properCase(e.name))} <span style="color:var(--text3);">${escHtml_(String(e.empId))}</span></label>`).join('');
     document.getElementById('directBulkAll').checked = false;
     directBulkCount();
@@ -15935,7 +15955,7 @@ function directShowPreview() {
     ${c.outcome === 'Absent' ? `<div class="form-row" style="margin-top:10px;"><label>Extra Deduction <span class="req">★</span></label>
       <select id="directExtraPct"><option value="">-- Choose --</option><option value="0">0% (Absent days only)</option><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option></select></div>` : ''}
     <p style="font-size:11.5px;color:var(--text3);margin:10px 0;">Check every detail above. Once you tap Confirm &amp; Submit this cannot be edited from here.</p>
-    <div class="btn-row">
+    <div class="pv-btn-row">
       <button class="btn-primary" style="margin-bottom:10px;" onclick="confirmDirectAction()">✅ Confirm &amp; Submit</button>
       <button class="btn-secondary" onclick="document.getElementById('directPreviewModal').remove()">✏️ Edit</button>
     </div>
@@ -20960,7 +20980,7 @@ function loyaltyShowPreview(p) {
       </div>
     </div>
     <p style="font-size:11.5px;color:var(--text3);margin:10px 0;">Check every detail and photo above. Once you tap Confirm &amp; Submit this cannot be edited from here.</p>
-    <div class="btn-row">
+    <div class="pv-btn-row">
       <button class="btn-primary" style="margin-bottom:10px;" onclick="confirmSubmitLoyaltyCard(event)">✅ Confirm &amp; Submit</button>
       <button class="btn-secondary" style="" onclick="document.getElementById('loyPreviewModal').remove()">✏️ Edit</button>
     </div>
@@ -29430,7 +29450,7 @@ function gaShowPreview(p, who) {
       </div>
     </div>
     <p style="font-size:11.5px;color:var(--text3);margin:10px 0;">Check every detail above. Once you tap Confirm &amp; Submit this cannot be edited from here.</p>
-    <div class="btn-row">
+    <div class="pv-btn-row">
       <button class="btn-primary" style="margin-bottom:10px;" onclick="confirmSubmitGoldenAura('${who}', event)">✅ Confirm &amp; Submit</button>
       <button class="btn-secondary" style="" onclick="document.getElementById('gaPreviewModal').remove()">✏️ Edit</button>
     </div>
