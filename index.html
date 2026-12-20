@@ -9760,6 +9760,15 @@ function pptPageTransitionIn_(sec) {
 
 function showEmpPage(page, opts) {
   opts = opts || {};
+  // Apply Leave is blocked while a pending DSR block is active (same rule as the Loyalty / Golden entries).
+  if (page === 'apply' && state.__loginKind !== 'admin' && !window.__dsrApplyPass_) {
+    dsrbGate_(state.empName, '').then(ok => {
+      if (!ok) return;
+      window.__dsrApplyPass_ = true;
+      try { showEmpPage('apply', opts); } finally { window.__dsrApplyPass_ = false; }
+    });
+    return;
+  }
   if (SCI_RESTRICTED_PAGES_.indexOf(page) === -1) return showEmpPageCore_(page, opts);
   sciRestrictedGate_(() => showEmpPageCore_(page, opts), page);
 }
