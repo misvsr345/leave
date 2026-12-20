@@ -9781,7 +9781,7 @@ function showEmpPage(page, opts) {
     dsrbGate_(state.empName, '').then(ok => {
       if (!ok) return;
       window.__dsrApplyPass_ = true;
-      try { showEmpPage('apply', opts); } finally { window.__dsrApplyPass_ = false; }
+      try { showEmpPage(page, opts); } finally { window.__dsrApplyPass_ = false; }
     });
     return;
   }
@@ -12006,12 +12006,12 @@ function dsrbPopup_(pend, emp) {
   const old = document.getElementById('dsrbPopup'); if (old) old.remove();
   const d = document.createElement('div'); d.id = 'dsrbPopup'; d.className = 'modal-overlay show';
   d.innerHTML = '<div class="modal-box" style="max-width:360px;text-align:center;"><div class="modal-title">⛔ Pending DSR</div>'
-    + '<div style="font-size:13px;margin-bottom:6px;">' + (pend && pend[0] ? escHtml_(pend[0].date) + ' DSR pending. ' : '') + 'Please enter this DSR first. Loyalty Card, Golden Plan and Leave are blocked until then.</div>'
+    + '<div style="font-size:13px;margin-bottom:6px;">' + (pend && pend[0] ? escHtml_(pend[0].date) + ' DSR pending.<br>' : '') + 'Please enter this DSR first.<br>Loyalty Card, Golden Plan and Leave are blocked until then.</div>'
     + dpTable_(['Date', 'Pending'], pend.map(p => [escHtml_(p.date), String(p.missing)]))
     + '<div class="cond-apply">** Conditions Apply</div>'
-    + '<div style="display:flex;gap:8px;justify-content:center;margin-top:6px;"><button class="btn-primary" style="width:auto;padding:6px 18px;" id="dsrbGo">Enter Old DSR</button>'
-    + '<button class="btn-secondary" style="width:auto;padding:6px 18px;" id="dsrbReq">Request Allow</button>'
-    + '<button class="btn-secondary" style="width:auto;padding:6px 18px;" id="dsrbClose">Close</button></div></div>';
+    + '<div style="display:flex;gap:8px;justify-content:center;margin-top:6px;white-space:nowrap;"><button class="btn-primary" style="width:auto;padding:6px 12px;font-size:12.5px;white-space:nowrap;" id="dsrbGo">Enter Old DSR</button>'
+    + '<button class="btn-secondary" style="width:auto;padding:6px 12px;font-size:12.5px;white-space:nowrap;" id="dsrbReq">Request Allow</button></div>'
+    + '<div style="display:flex;justify-content:center;margin-top:8px;"><button class="btn-secondary" style="width:auto;padding:6px 18px;white-space:nowrap;" id="dsrbClose">Close</button></div></div>';
   document.body.appendChild(d);
   document.getElementById('dsrbClose').onclick = () => d.remove();
   document.getElementById('dsrbReq').onclick = async function () {
