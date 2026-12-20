@@ -6049,6 +6049,22 @@ function todayYMD() { return toYMD(new Date()); }
 // hour after hour, day after day, until that date's DSR is actually
 // entered — at which point dsrMissingAPI stops returning it and this goes
 // quiet on its own, no extra code needed for that part.
+// Warning before the DSR block: shown on Home, once per pending date per day, until 3 PM of the block day.
+async function checkDsrWarnPopup_() {
+  try {
+    if (state.__loginKind === 'admin' || !state.empName || !navigator.onLine) return;
+    const r = await jsonpReliable({ page: 'dsrBlockCheckAPI', empName: state.empName, billDate: '' });
+    if (!r || !r.ok || !r.warn || !r.pending || !r.pending.length) return;
+    if (!_onHomePage_() || document.getElementById('dsrWarnPopup')) return;
+    const p = r.pending[0], key = 'dsrWarnSeen_' + String(state.empName).toLowerCase() + '_' + p.ymd + '_' + todayYMD();
+    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) {}
+    const d = document.createElement('div'); d.id = 'dsrWarnPopup'; d.className = 'modal-overlay show';
+    d.innerHTML = '<div class="modal-box" style="max-width:360px;text-align:center;"><div class="modal-title">⚠️ Warning — Pending DSR</div>'
+      + '<div style="font-size:13px;margin:8px 0;">' + escHtml_(p.date) + ' DSR is pending. Please enter it before <b>' + escHtml_(r.blockAt || '') + '</b>. If not entered, Loyalty Card and Golden Plan entries will be blocked from ' + escHtml_(r.blockAt || '') + '.</div>'
+      + '<div class="btn-row"><button class="btn-primary" style="min-width:110px;min-height:40px;font-size:14px;margin-left:auto;" onclick="document.getElementById(\'dsrWarnPopup\').remove();">OK</button></div></div>';
+    document.body.appendChild(d);
+  } catch (e) {}
+}
 async function checkEmpMissingDsrPopup() {
   try {
     if (!state.empName) return;
@@ -8452,6 +8468,7 @@ async function empLogin() {
         applyEmpGranularRestrictions();
         try { sciEmpStart_(); } catch (eSci) {}
         checkEmpMissingDsrPopup();
+        checkDsrWarnPopup_();
         checkEmpFormPopup_();
         checkDutyAssignmentPopup_(false);
         checkStockPopups_();
@@ -10666,6 +10683,7 @@ function onMixedModeChange(idx) {
 }
 
 async function submitLeave() {
+  if (state.__loginKind !== 'admin' && !(await dsrbGate_(state.empName, ''))) return; // pending DSR block (Leave too, from 3 PM on the 2nd day)
   if(frqIsRequired('leave.ackNotices') && !document.getElementById('ackNotices').checked) {
     toast('Please tick "I have read and understood the notices" first', 'error');
     document.getElementById('applyNoticesCard').scrollIntoView({behavior:'smooth'});
@@ -11963,7 +11981,7 @@ function dsrbPopup_(pend, emp) {
   const old = document.getElementById('dsrbPopup'); if (old) old.remove();
   const d = document.createElement('div'); d.id = 'dsrbPopup'; d.className = 'modal-overlay show';
   d.innerHTML = '<div class="modal-box" style="max-width:360px;text-align:center;"><div class="modal-title">⛔ Pending DSR</div>'
-    + '<div style="font-size:13px;margin-bottom:6px;">Please enter your pending DSR first. New DSR, Loyalty Card and Golden Plan entries are blocked until then.</div>'
+    + '<div style="font-size:13px;margin-bottom:6px;">' + (pend && pend[0] ? escHtml_(pend[0].date) + ' DSR pending. ' : '') + 'Please enter this DSR first. Loyalty Card, Golden Plan and Leave are blocked until then.</div>'
     + dpTable_(['Date', 'Pending'], pend.map(p => [escHtml_(p.date), String(p.missing)]))
     + '<div class="cond-apply">** Conditions Apply</div>'
     + '<div style="display:flex;gap:8px;justify-content:center;margin-top:6px;"><button class="btn-primary" style="width:auto;padding:6px 18px;" id="dsrbGo">Enter Old DSR</button>'
