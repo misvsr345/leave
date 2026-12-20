@@ -11523,7 +11523,6 @@ function checkSciMissed_() {
       window.__sciMisQueued_ = false;
       const d = document.createElement('div'); d.id = 'sciMisPopup'; d.className = 'modal-overlay show';
       d.innerHTML = '<div class="modal-box" style="max-width:420px;position:relative;"><button class="modal-close-x" id="sciMisX" title="Close">✕</button><div class="modal-title">🏬 Store Check-In Missed</div>'
-        + '<div style="font-size:12px;margin-bottom:6px;">Not checked in at the store and no approved leave. For your information only. No reason entry is needed here.</div>'
         + dpTable_(['Date', 'Employee', 'Session', 'Leave Status'], open.slice(0, 8).map(x => [escHtml_(x.dateDmy), escHtml_(properCase(x.name)), escHtml_(x.session), escHtml_(x.leave || '')]))
         + (open.length > 8 ? '<div style="font-size:11px;opacity:.7;">+ ' + (open.length - 8) + ' more</div>' : '')
         + '<div style="display:flex;gap:8px;justify-content:flex-end;"><button class="btn-sm" id="sciMisLater">Later</button><button class="btn-sm btn-primary" id="sciMisGo">🏬 Open</button></div></div>';
