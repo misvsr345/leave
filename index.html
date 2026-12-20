@@ -8469,6 +8469,7 @@ async function empLogin() {
         try { sciEmpStart_(); } catch (eSci) {}
         checkEmpMissingDsrPopup();
         checkDsrWarnPopup_();
+        dsrBlockDim_();
         checkEmpFormPopup_();
         checkDutyAssignmentPopup_(false);
         checkStockPopups_();
@@ -9758,10 +9759,25 @@ function pptPageTransitionIn_(sec) {
   sec.addEventListener('animationend', cleanup);
 }
 
+const DSR_GATED_PAGES_ = ['apply', 'loyalty-newcard', 'golden-aura-new'];
+// Dims the three entry buttons (Apply Leave, New Card Entry, New Enrollment) while the DSR block is on. They stay visible; a click shows the pending DSR popup.
+function dsrBlockDim_() {
+  try {
+    if (state.__loginKind === 'admin' || !state.empName || !navigator.onLine) return;
+    if (!window.__dsrDimTimer) window.__dsrDimTimer = setInterval(dsrBlockDim_, 300000);
+    jsonpReliable({ page: 'dsrBlockCheckAPI', empName: state.empName, billDate: '' }).then(r => {
+      const on = !!(r && r.ok && r.blocked);
+      document.querySelectorAll('[onclick*="showEmpPage(\'apply\')"], [onclick*="showEmpPage(\'loyalty-newcard\')"], [onclick*="showEmpPage(\'golden-aura-new\')"]').forEach(el => {
+        el.style.opacity = on ? '0.45' : '';
+        el.style.filter = on ? 'grayscale(1)' : '';
+      });
+    }).catch(() => {});
+  } catch (e) {}
+}
 function showEmpPage(page, opts) {
   opts = opts || {};
-  // Apply Leave is blocked while a pending DSR block is active (same rule as the Loyalty / Golden entries).
-  if (page === 'apply' && state.__loginKind !== 'admin' && !window.__dsrApplyPass_) {
+  // Apply Leave, New Card Entry and New Enrollment are blocked while a pending DSR block is active.
+  if (DSR_GATED_PAGES_.indexOf(page) > -1 && state.__loginKind !== 'admin' && !window.__dsrApplyPass_) {
     dsrbGate_(state.empName, '').then(ok => {
       if (!ok) return;
       window.__dsrApplyPass_ = true;
