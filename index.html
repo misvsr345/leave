@@ -3559,7 +3559,6 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
     <div class="page-section" id="admin-loyalty-doc-view">
       <div class="section-hdr"><span class="section-title2" id="loyDocViewTitle">Document</span></div>
       <div class="card" style="padding:10px 12px;">
-        <div style="margin-bottom:8px;"><button class="btn-sm btn-view" id="loyDocDeepBtn" style="width:auto;padding:4px 12px;font-size:11px;" onclick="loyDocDeepToggle_()">🔍 View Deep</button></div>
         <div id="loyDocViewBox" style="text-align:center;overflow:auto;max-height:calc(100vh - 230px);"><img id="loyDocViewImg" alt="" style="max-width:100%;height:auto;border-radius:6px;"></div>
       </div>
     </div>
@@ -22084,14 +22083,8 @@ function loadLoyaltyMyCards() {
 // decided here. This is the ONLY gate on incentive/total-card-count;
 // Search/My Cards/All Cards keep showing every card regardless of status
 // (request).
-function loadLoyaltyPendingValidation() {
-  const summary = document.getElementById('loyPendingValSummary');
-  const content = document.getElementById('loyPendingValContent');
-  summary.innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
-  content.innerHTML = '';
-  jsonpReliable({ page: 'loyaltyPendingValidationAPI', role: 'ADMIN', adminRole: state.adminRole, adminEmail: state.adminEmail })
-    .then(res => {
-      if (!res || !res.ok) { summary.innerHTML = '<div class="empty-state"><p>' + ((res && res.error) || 'Failed to load') + '</p></div>'; return; }
+function loyPvRender_(res, summary, content) {
+      if (!res || !res.ok) { if (!window.__loyPvCache) summary.innerHTML = '<div class="empty-state"><p>' + ((res && res.error) || 'Failed to load') + '</p></div>'; return; }
       summary.innerHTML = `<div style="font-size:13px;font-weight:700;color:var(--text);">${res.total} card(s) awaiting validation</div>`;
       if (res.cards.length === 0) {
         content.innerHTML = '<div class="empty-state"><span class="emoji">✅</span><p>Nothing pending — all caught up</p></div>';
@@ -22124,6 +22117,20 @@ function loadLoyaltyPendingValidation() {
           </div>
         </div>`).join('');
       loyDocLoadAll_(content);
+}
+function loadLoyaltyPendingValidation() {
+  const summary = document.getElementById('loyPendingValSummary');
+  const content = document.getElementById('loyPendingValContent');
+  // Revisit (e.g. Back from a photo): show the data already loaded at once, then refresh quietly.
+  if (window.__loyPvCache) loyPvRender_(window.__loyPvCache, summary, content);
+  else {
+    summary.innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
+    content.innerHTML = '';
+  }
+  jsonpReliable({ page: 'loyaltyPendingValidationAPI', role: 'ADMIN', adminRole: state.adminRole, adminEmail: state.adminEmail })
+    .then(res => {
+      if (res && res.ok) window.__loyPvCache = res;
+      loyPvRender_(res, summary, content);
     })
     .catch(err => { summary.innerHTML = '<div class="empty-state"><p>Failed: ' + err.message + '</p></div>'; });
 }
@@ -22164,15 +22171,8 @@ function loyDocOpen_(box) {
   loyDocFetch_(url).then(d => {
     document.getElementById('loyDocViewTitle').textContent = box.getAttribute('data-label') || 'Document';
     const img = document.getElementById('loyDocViewImg'); img.src = d; img.style.maxWidth = '100%';
-    document.getElementById('loyDocDeepBtn').textContent = '🔍 View Deep';
     showAdminPage('loyalty-doc-view');
   }).catch(() => toast('Could not open the photo', 'error'));
-}
-function loyDocDeepToggle_() {
-  const img = document.getElementById('loyDocViewImg'), btn = document.getElementById('loyDocDeepBtn');
-  const deep = img.style.maxWidth === 'none';
-  img.style.maxWidth = deep ? '100%' : 'none';
-  btn.textContent = deep ? '🔍 View Deep' : '↙ Fit To Screen';
 }
 
 // Reasons MIS can tick when marking a Loyalty Card Invalid (A–Z, Other last).
