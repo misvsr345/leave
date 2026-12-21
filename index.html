@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 21-12-2026 21:15 IST -->
+<!-- Build: 21-12-2026 21:19 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -37396,12 +37396,16 @@ function syncDashHubFixedHeight(fixedOuterId, scrollBodyId) {
 
 // Try to restore a previous session first; only run the offline-queue
 // flush and skip showing the login page if restore succeeds.
-if (!restoreSession()) {
-  // stay on login page
-}
-flushAllOfflineQueues();
-syncHeaderHeight();
-initStoreSettings_();
+// Deferred until the whole document (including the later Help script block) has loaded,
+// so helpers defined further down the page exist when the restored session renders its pages.
+window.addEventListener('DOMContentLoaded', function () {
+  if (!restoreSession()) {
+    // stay on login page
+  }
+  flushAllOfflineQueues();
+  syncHeaderHeight();
+  initStoreSettings_();
+});
 </script>
 <script>
 /* v-add (BRO: keyboard shortcuts for the whole portal, all logins).
