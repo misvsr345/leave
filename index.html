@@ -7112,35 +7112,6 @@ function _drainAutoPopupQueue_() {
   }, 700);
 }
 
-// ── Loyalty: when MIS approves a full set of 10 valid cards, the employee gets one congratulations popup (once per approved set) ──
-function checkLoyaltySetApprovedPopup_() {
-  if (state.__loginKind !== 'emp' || !state.empName) return;
-  jsonpReliable({ page: 'loyApprovedSetsAPI', empName: state.empName }).then(res => {
-    if (!res || !res.ok || !res.items || !res.items.length) return;
-    const key = 'loySetSeen_' + state.empName.trim().toLowerCase();
-    let seen = [];
-    try { seen = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
-    // first time on this device: existing approved sets are marked as seen, no popup for old sets
-    if (!localStorage.getItem(key + '_init')) {
-      try { localStorage.setItem(key + '_init', '1'); localStorage.setItem(key, JSON.stringify(res.items.map(i => i.key))); } catch (e) {}
-      return;
-    }
-    res.items.filter(it => seen.indexOf(it.key) === -1).forEach(it => _queueAutoPopup_(() => showLoySetApprovedPopup_(it, key)));
-  }).catch(() => {});
-}
-function showLoySetApprovedPopup_(it, key) {
-  const old = document.getElementById('loySetApprovedPopup'); if (old) old.remove();
-  const d = document.createElement('div'); d.id = 'loySetApprovedPopup'; d.className = 'modal-overlay show';
-  d.innerHTML = '<div class="modal-box" style="max-width:360px;"><div class="modal-title">🎉 Congratulations!</div>'
-    + '<div style="font-size:13px;line-height:1.6;margin:8px 0;">You have completed <b>10 loyalty cards</b>. Your set has been approved.</div>'
-    + '<div style="display:flex;gap:8px;"><button class="btn-primary" style="flex:1;" onclick="loySetSeenClose_(\'' + escJs(key) + '\', \'' + escJs(it.key) + '\')">OK</button></div></div>';
-  document.body.appendChild(d);
-}
-function loySetSeenClose_(key, itemKey) {
-  try { const arr = JSON.parse(localStorage.getItem(key) || '[]'); if (arr.indexOf(itemKey) === -1) arr.push(itemKey); localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {}
-  const d = document.getElementById('loySetApprovedPopup'); if (d) d.remove();
-  _drainAutoPopupQueue_();
-}
 // Absent notice: MIS marked this employee Absent for a leave date (last 7 days). Shown once per leave on this device.
 function checkAbsentNoticePopup_() {
   if (state.__loginKind !== 'emp' || !state.empName) return;
@@ -7171,8 +7142,6 @@ function absentNoticeClose_(key, itemKey) {
 }
 setTimeout(() => { try { checkAbsentNoticePopup_(); } catch (e) {} }, 20000);
 setInterval(() => { try { checkAbsentNoticePopup_(); } catch (e) {} }, 5 * 60 * 1000);
-setTimeout(() => { try { checkLoyaltySetApprovedPopup_(); } catch (e) {} }, 15000);
-setInterval(() => { try { checkLoyaltySetApprovedPopup_(); } catch (e) {} }, 5 * 60 * 1000);
 // ── Loyalty: "Set Complete" popup — shown on the Home page only, once per completed set (status Pending for Approval) ──
 function checkLoySetDonePopup_() {
   if (state.__loginKind !== 'emp' || !state.empName) return;
@@ -7188,9 +7157,9 @@ function checkLoySetDonePopup_() {
       try { localStorage.setItem(setKey, '1'); } catch (e) {}
       showCongratsPopup_({
         icon: '🎉',
-        title: 'Set Complete',
+        title: 'Congratulations!',
         type: 'loyalty',
-        msg: 'Your set of <b>' + escHtml(String(o.balanceCards)) + '</b> MIS-validated loyalty cards is complete. Incentive will be paid after approval.',
+        msg: 'You have completed <b>' + escHtml(String(o.balanceCards)) + '</b> valid loyalty cards. You are eligible for the incentive after MIS approval.<br><br>For any query, contact <b>MIS</b>.<br><br><span style="font-size:11px;color:#666;">** Conditions Apply</span>',
         details: [['Validated cards pending approval', o.balanceCards]]
       });
     });
