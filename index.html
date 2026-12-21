@@ -7173,6 +7173,31 @@ setTimeout(() => { try { checkAbsentNoticePopup_(); } catch (e) {} }, 20000);
 setInterval(() => { try { checkAbsentNoticePopup_(); } catch (e) {} }, 5 * 60 * 1000);
 setTimeout(() => { try { checkLoyaltySetApprovedPopup_(); } catch (e) {} }, 15000);
 setInterval(() => { try { checkLoyaltySetApprovedPopup_(); } catch (e) {} }, 5 * 60 * 1000);
+// ── Loyalty: "Set Complete" popup — shown on the Home page only, once per completed set (status Pending for Approval) ──
+function checkLoySetDonePopup_() {
+  if (state.__loginKind !== 'emp' || !state.empName) return;
+  jsonpReliable({ page: 'loyaltyMyStatsAPI', empName: state.empName, fromDate: '', toDate: '' }).then(res => {
+    if (!res || !res.ok || !res.overall) return;
+    const o = res.overall;
+    if (o.status !== 'Pending for Approval') return;
+    const setKey = 'loySetDoneHome_' + (state.empName || '') + '_' + (o.approvedCards || 0) + '_' + Math.floor((o.balanceCards || 0) / 10);
+    let seen = false;
+    try { seen = !!localStorage.getItem(setKey); } catch (e) {}
+    if (seen) return;
+    _queueAutoPopup_(() => {
+      try { localStorage.setItem(setKey, '1'); } catch (e) {}
+      showCongratsPopup_({
+        icon: '🎉',
+        title: 'Set Complete',
+        type: 'loyalty',
+        msg: 'Your set of <b>' + escHtml(String(o.balanceCards)) + '</b> MIS-validated loyalty cards is complete. Incentive will be paid after approval.',
+        details: [['Validated cards pending approval', o.balanceCards]]
+      });
+    });
+  }).catch(() => {});
+}
+setTimeout(() => { try { checkLoySetDonePopup_(); } catch (e) {} }, 16000);
+setInterval(() => { try { checkLoySetDonePopup_(); } catch (e) {} }, 5 * 60 * 1000);
 // ── Loyalty: when MIS validates a card, the employee gets one popup per card (Home page only), showing the balance cards still needed for the next set ──
 function checkLoyValidCardPopup_() {
   if (state.__loginKind !== 'emp' || !state.empName) return;
@@ -21932,22 +21957,6 @@ function loadLoyaltyMyStats() {
     .then(res => {
       if (!res || !res.ok) { content.innerHTML = '<div class="empty-state"><p>' + ((res&&res.error)||'Failed to load') + '</p><button class=\"btn-secondary\" style=\"margin-top:8px;width:36px;height:36px;padding:0;border-radius:50%;font-size:16px;line-height:36px;\" onclick=\"loadLoyaltyMyStats()\" title=\"Retry\">🔄</button></div>'; return; }
       const o = res.overall;
-      // Set complete: one popup per completed set of MIS-validated cards (balance counts validated cards only).
-      if (o.status === 'Pending for Approval') {
-        const setKey = 'loySetDonePopup_' + (state.empName || '') + '_' + (o.approvedCards || 0) + '_' + Math.floor((o.balanceCards || 0) / 10);
-        let seen = false;
-        try { seen = !!localStorage.getItem(setKey); } catch (e) {}
-        if (!seen) {
-          try { localStorage.setItem(setKey, '1'); } catch (e) {}
-          _queueAutoPopup_(() => showCongratsPopup_({
-            icon: '🎉',
-            title: 'Set Complete',
-            type: 'loyalty',
-            msg: 'Your set of <b>' + escHtml(String(o.balanceCards)) + '</b> MIS-validated loyalty cards is complete. Incentive will be paid after approval.',
-            details: [['Validated cards pending approval', o.balanceCards]]
-          }));
-        }
-      }
       const lastInc = o.lastIncentive
         ? `${o.lastIncentive.date} · ${o.lastIncentive.cards} cards · ₹${fmtNum(o.lastIncentive.amount)}`
         : 'No payment yet';
