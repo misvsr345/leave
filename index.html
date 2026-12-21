@@ -12747,6 +12747,11 @@ function bdAskClose_(onSkip, onToday) {
   document.getElementById('bdBack').onclick = () => d.remove();
 }
 function bdStore_(k) { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { return {}; } }
+function bdSetWished_(key, on) {
+  const w = bdStore_('vsrBdayWished');
+  if (on) w[key] = 1; else delete w[key];
+  try { localStorage.setItem('vsrBdayWished', JSON.stringify(w)); } catch (e) {}
+}
 async function bdCheck_(tries) {
   try {
     if (!vsrActiveWho_()) return;
@@ -12768,6 +12773,7 @@ async function bdCheck_(tries) {
       .filter(x => x.self || (x.emp && !wished[today + '|' + me.key + '|' + x.emp.key + '|' + x.label]));
     if (!rows.length) return;
     window.__bdRows = rows;
+    if (document.getElementById('bdPopupModal')) return; // already open: do not re-render it
     _queueAutoPopup_(() => bdShowPopup_());
   } catch (e) {}
 }
@@ -12790,12 +12796,16 @@ function bdShowPopup_() {
   document.body.appendChild(d);
   d.querySelectorAll('[data-w]').forEach(b => { b.onclick = async () => {
     const x = rows[+b.getAttribute('data-w')]; b.disabled = true; b.textContent = 'Sending...';
+    const wkey = today + '|' + me.key + '|' + x.emp.key + '|' + x.label;
+    bdSetWished_(wkey, true); // marked at once, so the popup never offers the same wish again today
     try {
       const r = await chatPost_({ action: 'chatSend', me: me.key, meName: me.name, mode: 'dm', to: [{ k: x.emp.key, n: x.emp.name }], text: x.msg }, 30000);
       if (!r || !r.ok) throw new Error((r && r.error) || 'Could not send');
-      const w = bdStore_('vsrBdayWished'); w[today + '|' + me.key + '|' + x.emp.key + '|' + x.label] = 1; try { localStorage.setItem('vsrBdayWished', JSON.stringify(w)); } catch (e) {}
       toast('🎁 Wish sent to ' + properCase(x.name), 'success'); bdShowPopup_();
-    } catch (e) { toast(e.message || 'Could not send', 'error'); b.disabled = false; b.textContent = '🎁 Wish'; }
+    } catch (e) {
+      bdSetWished_(wkey, false); // failed: allow a retry
+      toast(e.message || 'Could not send', 'error'); b.disabled = false; b.textContent = '🎁 Wish';
+    }
   }; });
   d.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => {
     const x = rows[+b.getAttribute('data-c')]; d.remove(); _drainAutoPopupQueue_();
