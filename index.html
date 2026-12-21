@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Build: 21-12-2026 21:04 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -19680,8 +19681,15 @@ function populateEventScroller(wrapId, trackId) {
 
       let wish;
       if (diffDays === 0) {
-        wish = field === 'dob' ? `${icon} Happy Birthday ${b.name}! 🎉`
-             : `${icon} Happy ${label} ${b.name}! 🎉`;
+        // Only the employee concerned gets the "Happy ..." wish; everyone else sees a plain "today is" notice
+        const isSelf = !!(state.empName && String(b.name || '').trim().toLowerCase() === String(state.empName).trim().toLowerCase());
+        if (isSelf) {
+          wish = field === 'dob' ? `${icon} Happy Birthday ${b.name}! 🎉`
+               : `${icon} Happy ${label} ${b.name}! 🎉`;
+        } else {
+          wish = field === 'dob' ? `${icon} Today is ${b.name}'s Birthday`
+               : `${icon} Today is ${b.name}'s ${label}`;
+        }
       } else if (diffDays === 1) {
         wish = field === 'dob' ? `${icon} ${b.name}'s Birthday is Tomorrow!`
              : `${icon} ${b.name}'s ${label} is Tomorrow!`;
