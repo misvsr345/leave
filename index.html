@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 21-12-2026 21:04 IST -->
+<!-- Build: 21-12-2026 21:15 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -7294,7 +7294,7 @@ function _addMinimizeBtn_(el) {
   const box = el.firstElementChild; if (!box) return;
   const bar = document.createElement('div');
   bar.style.cssText = 'text-align:right;margin:0 0 6px;';
-  bar.innerHTML = '<button type="button" class="vsr-min-btn" style="border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:6px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer;">– Minimize</button>';
+  bar.innerHTML = '<button type="button" class="vsr-min-btn" title="Minimize" aria-label="Minimize" style="border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:6px;padding:3px 10px;font-size:13px;font-weight:700;cursor:pointer;">–</button>';
   bar.firstChild.onclick = function (ev) { ev.stopPropagation(); _minimizePopup_(el); _flushQueueToTray_(); };
   const xb = document.createElement('button'); xb.type = 'button'; xb.className = 'vsr-x-btn'; xb.textContent = '✕';
   xb.style.cssText = 'border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:6px;padding:3px 9px;font-size:13px;font-weight:700;margin-left:6px;cursor:pointer;';
@@ -12727,7 +12727,7 @@ function chatStart_() {
 }
 
 // ---- birthday / marriage anniversary popup ----
-function bdAskClose_(onSkip, onToday) {
+function bdAskClose_(onSkip, onToday, onCancel) {
   const old = document.getElementById('bdAskModal'); if (old) old.remove();
   const d = document.createElement('div');
   d.id = 'bdAskModal'; d.className = 'modal-overlay show'; d.style.zIndex = 9500;
@@ -12739,8 +12739,11 @@ function bdAskClose_(onSkip, onToday) {
   document.body.appendChild(d);
   document.getElementById('bdSkip').onclick = () => { d.remove(); onSkip(); };
   document.getElementById('bdToday').onclick = () => { d.remove(); onToday(); };
-  document.getElementById('bdBack').onclick = () => d.remove();
+  document.getElementById('bdBack').onclick = () => { d.remove(); if (onCancel) onCancel(); };
 }
+// Skip / Cancel: hide for the rest of this login session (tab), back again on next login.
+function bdSkipSession_() { try { sessionStorage.setItem('bdSkipSession', todayYmd_()); } catch (e) {} }
+function bdSkippedThisSession_() { try { return sessionStorage.getItem('bdSkipSession') === todayYmd_(); } catch (e) { return false; } }
 function bdStore_(k) { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { return {}; } }
 function bdSetWished_(key, on) {
   const w = bdStore_('vsrBdayWished');
@@ -12753,7 +12756,7 @@ async function bdCheck_(tries) {
     const list = state.calBirthdays;
     if (!list || !list.length) { if (tries < 10) setTimeout(() => bdCheck_(tries + 1), 2000); return; }
     const today = todayYmd_(), mmdd = today.slice(5);
-    if (bdStore_('vsrBdayHide')[today]) return;
+    if (bdStore_('vsrBdayHide')[today] || bdSkippedThisSession_()) return;
     const me = chatMe_(), myName = String(me.name || '').trim().toLowerCase();
     const found = [];
     list.forEach(b => [['dob', 'Birthday', '🎂', 'Wishing you a very happy birthday! 🎂'], ['marriage', 'Marriage Anniversary', '💍', 'Wishing you a very happy marriage anniversary! 💍']].forEach(([f, label, icon, msg]) => {
@@ -12774,6 +12777,7 @@ async function bdCheck_(tries) {
 }
 function bdShowPopup_() {
   const rows = window.__bdRows || []; if (!rows.length) return;
+  if (bdStore_('vsrBdayHide')[todayYmd_()] || bdSkippedThisSession_()) return;
   const old = document.getElementById('bdPopupModal'); if (old) old.remove();
   const me = chatMe_(), today = todayYmd_(), wished = bdStore_('vsrBdayWished');
   const d = document.createElement('div');
@@ -12808,7 +12812,7 @@ function bdShowPopup_() {
   }; });
   document.getElementById('bdClose').onclick = () => {
     const done = () => { const m = document.getElementById('bdPopupModal'); if (m) m.remove(); _drainAutoPopupQueue_(); };
-    bdAskClose_(done, () => { const h = bdStore_('vsrBdayHide'); h[today] = 1; try { localStorage.setItem('vsrBdayHide', JSON.stringify(h)); } catch (e) {} done(); });
+    bdAskClose_(() => { bdSkipSession_(); done(); }, () => { const h = bdStore_('vsrBdayHide'); h[today] = 1; try { localStorage.setItem('vsrBdayHide', JSON.stringify(h)); } catch (e) {} done(); }, () => { bdSkipSession_(); done(); });
   };
 }
 
