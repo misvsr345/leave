@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 21-12-2026 21:19 IST -->
+<!-- Build: 22-12-2026 16:56 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -2278,6 +2278,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
         <div class="quick-actions-title">📊 Dashboard</div>
         <div class="quick-actions-grid">
           <div class="quick-action-btn" id="empQALeaveModule" onclick="showEmpPage('overview')"><span class="quick-action-icon">🏖️</span><div class="quick-action-label">Leave</div><div class="quick-action-sub">Apply, view &amp; track</div></div>
+          <div class="quick-action-btn" onclick="chatOpen_()"><span class="quick-action-icon">💬</span><div class="quick-action-label">Chat</div><div class="quick-action-sub">Messages</div></div>
           <div class="quick-action-btn" id="empQALeadsModule" onclick="showEmpPage('leads')"><span class="quick-action-icon">👥</span><div class="quick-action-label">Leads</div><div class="quick-action-sub">Today's calling leads</div></div>
           <div class="quick-action-btn" id="empQALoyaltyModule" onclick="showEmpPage('loyalty')"><span class="quick-action-icon">💳</span><div class="quick-action-label">Loyalty Card</div><div class="quick-action-sub">Search &amp; my incentive</div></div>
           <div class="quick-action-btn" id="empQAGoldenAuraModule" onclick="showEmpPage('golden-aura')"><span class="quick-action-icon">🥇</span><div class="quick-action-label">Golden Aura</div><div class="quick-action-sub">Enroll &amp; my schemes</div></div>
@@ -12242,6 +12243,7 @@ function chatEnsureUi_() {
     + '.chatSect{font-weight:800;font-size:11.5px;letter-spacing:.6px;padding:10px 14px 2px;color:' + CHAT_GREEN_ + ';}'
     + '.chatSendCard{background:#fff;border-top:1px solid #e3e6e8;border-radius:18px 18px 0 0;padding:10px 14px 12px;box-shadow:0 -3px 10px rgba(0,0,0,.1);}'
     + '.chatGo{width:100%;border:none;border-radius:24px;padding:10px;font-size:14.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#00a884,#008069);box-shadow:0 3px 8px rgba(0,128,105,.4);}'
+    + '#vsrBotLauncher{position:fixed;z-index:1001;right:14px;bottom:214px;touch-action:none;width:50px;height:50px;border-radius:50%;background:#128c7e;color:#fff;border:2px solid #fff;font-size:22px;display:none;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer;}'
     + '#chatLauncher{position:fixed;z-index:1001;right:14px;bottom:150px;touch-action:none;width:50px;height:50px;border-radius:50%;background:' + CHAT_GREEN_ + ';color:#fff;border:2px solid #fff;font-size:22px;display:none;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer;}'
     + '#chatLauncher .chatLBadge{position:absolute;top:-8px;right:-8px;z-index:2;box-shadow:0 0 0 2px #fff;min-width:20px;height:20px;border-radius:10px;background:#dc2626;color:#fff;font-size:11px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 5px;}';
   document.head.appendChild(st);
@@ -12252,11 +12254,14 @@ function chatEnsureUi_() {
   const l = document.createElement('button'); l.id = 'chatLauncher'; l.type = 'button'; l.title = 'Chat';
   l.innerHTML = '💬<span class="chatLBadge"></span>'; l.onclick = () => chatOpen_();
   document.body.appendChild(l);
-  try { initFloatFabDrag_(['chatLauncher'], 'vsrChatFabPos'); } catch (e) {}
+  const bot = document.createElement('button'); bot.id = 'vsrBotLauncher'; bot.type = 'button'; bot.title = 'VSR Sahayak';
+  bot.innerHTML = '🤖'; bot.onclick = () => chatOpenTarget_({ kind: 'dm', to: { k: 'vsrbot', n: 'VSR Sahayak' }, title: 'VSR Sahayak' });
+  document.body.appendChild(bot);
+  try { initFloatFabDrag_(['chatLauncher'], 'vsrChatFabPos'); initFloatFabDrag_(['vsrBotLauncher'], 'vsrBotFabPos'); } catch (e) {}
 }
 // Chat is on for everybody; it has no Access setting.
 function chatBlocked_() { return false; }
-function chatLauncherShow_(on) { chatEnsureUi_(); const l = document.getElementById('chatLauncher'); if (l) l.style.display = (on && !CHAT_S_.open && !chatBlocked_()) ? 'flex' : 'none'; try { chatSetBadges_(CHAT_LAST_UNREAD_ || 0); } catch (e) {} }
+function chatLauncherShow_(on) { chatEnsureUi_(); const l = document.getElementById('chatLauncher'); if (l) l.style.display = (on && !CHAT_S_.open && !chatBlocked_()) ? 'flex' : 'none'; const bl = document.getElementById('vsrBotLauncher'); if (bl) bl.style.display = (on && !CHAT_S_.open && !chatBlocked_()) ? 'flex' : 'none'; try { chatSetBadges_(CHAT_LAST_UNREAD_ || 0); } catch (e) {} }
 function chatOpen_() {
   if (chatBlocked_()) { toast('Chat is not available for you', 'error'); return; }
   chatEnsureUi_();
@@ -12347,8 +12352,11 @@ function chatRenderList_() {
     || String(c.title || '').toLowerCase().indexOf(q) > -1
     || String((c.last && c.last.text) || '').toLowerCase().indexOf(q) > -1
     || String((c.last && c.last.name) || '').toLowerCase().indexOf(q) > -1);
-  let html = '';
-  if (!items.length && !q) html = '<div style="text-align:center;padding:40px 20px;color:#667781;font-size:13px;"><div style="font-size:40px;">💬</div>No chats yet.<br>Tap ✏️ to start a chat.</div>';
+  // Pinned Help assistant (VSR Sahayak) — a bot account on the backend; always listed first.
+  let html = (!q)
+    ? '<div class="chat-row" onclick="chatOpenTarget_({ kind: \'dm\', to: { k: \'vsrbot\', n: \'VSR Sahayak\' }, title: \'VSR Sahayak\' })" style="cursor:pointer;padding:9px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #f0f0f0;background:#f6fbf8;"><div style="width:40px;height:40px;border-radius:50%;background:#128c7e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;">🤖</div><div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">VSR Sahayak</div><div style="font-size:12px;color:#667781;">Help assistant: Password, Leave, OTP, Loyalty...</div></div></div>'
+    : '';
+  if (!items.length && !q) html += '<div style="text-align:center;padding:40px 20px;color:#667781;font-size:13px;"><div style="font-size:40px;">💬</div>No chats yet.<br>Tap ✏️ to start a chat.</div>';
   html += shown.map(({ c, n }) => {
     const other = c.type === 'DM' ? ((c.members || []).filter(m => m.k !== me.key)[0] || {}) : null;
     const last = c.last || {};
