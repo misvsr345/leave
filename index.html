@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 23-12-2026 16:28 IST -->
+<!-- Build: 23-12-2026 21:18 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -2249,6 +2249,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
         <div class="quick-actions-title">📊 Dashboard</div>
         <div class="quick-actions-grid">
           <div class="quick-action-btn" id="empQALeaveModule" onclick="showEmpPage('overview')"><span class="quick-action-icon">🏖️</span><div class="quick-action-label">Leave</div><div class="quick-action-sub">Apply, view &amp; track</div></div>
+          <div class="quick-action-btn" id="empQAChatHome" onclick="chatOpen_()"><span class="quick-action-icon">💬</span><div class="quick-action-label">Chat</div><div class="quick-action-sub">Messages with colleagues</div></div>
           <div class="quick-action-btn" id="empQALeadsModule" onclick="showEmpPage('leads')"><span class="quick-action-icon">👥</span><div class="quick-action-label">Leads</div><div class="quick-action-sub">Today's calling leads</div></div>
           <div class="quick-action-btn" id="empQALoyaltyModule" onclick="showEmpPage('loyalty')"><span class="quick-action-icon">💳</span><div class="quick-action-label">Loyalty Card</div><div class="quick-action-sub">Search &amp; my incentive</div></div>
           <div class="quick-action-btn" id="empQAGoldenAuraModule" onclick="showEmpPage('golden-aura')"><span class="quick-action-icon">🥇</span><div class="quick-action-label">Golden Aura</div><div class="quick-action-sub">Enroll &amp; my schemes</div></div>
@@ -3300,6 +3301,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
         <div class="quick-actions-title">⚡ All Sections</div>
         <div class="quick-actions-grid">
           <div class="quick-action-btn" onclick="showAdminPage('dashboard')"><span class="quick-action-icon">🏖️</span><div class="quick-action-label">Leave</div><div class="quick-action-sub">Approvals &amp; reports</div></div>
+          <div class="quick-action-btn" id="adminQAChat" onclick="chatOpen_()"><span class="quick-action-icon">💬</span><div class="quick-action-label">Chat</div><div class="quick-action-sub">Messages with colleagues</div></div>
           <div class="quick-action-btn" id="adminQALeads" onclick="showAdminPage('leads')"><span class="quick-action-icon">👥</span><div class="quick-action-label">Leads</div><div class="quick-action-sub">Assignment, overdue &amp; quotas</div></div>
           <div class="quick-action-btn" id="adminQALoyalty" onclick="showAdminPage('loyalty')"><span class="quick-action-icon">💳</span><div class="quick-action-label">Loyalty Card</div><div class="quick-action-sub">Search, dashboard &amp; reports</div></div>
           <div class="quick-action-btn" id="adminQAGoldenAura" onclick="showAdminPage('golden-aura')"><span class="quick-action-icon">🥇</span><div class="quick-action-label">Golden Aura</div><div class="quick-action-sub">All schemes &amp; enrollments</div></div>
@@ -4546,6 +4548,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
           <div class="quick-action-btn" id="adminQASlPhotos" onclick="showAdminPage('stocklevel-photos')"><span class="quick-action-icon">📷</span><div class="quick-action-label">Photos</div></div>
           <div class="quick-action-btn" id="adminQASlManage" onclick="showAdminPage('stocklevel-manage')"><span class="quick-action-icon">✏️</span><div class="quick-action-label">Manage</div></div>
           <div class="quick-action-btn" id="adminQASlToday" onclick="showAdminPage('stocklevel-today')"><span class="quick-action-icon">📅</span><div class="quick-action-label">Today's Entries</div></div>
+          <div class="quick-action-btn" id="adminQASlEntryProduct" onclick="showAdminPage('stocklevel-product')"><span class="quick-action-icon">📝</span><div class="quick-action-label">Entry Product</div></div>
           <div class="quick-action-btn" id="adminQASlFailed" onclick="showAdminPage('stocklevel-failed')"><span class="quick-action-icon">⚠️</span><div class="quick-action-label">Failed Items <span id="slFailedBadge" style="display:none;"></span></div></div>
           <div class="quick-action-btn" id="adminQASlPrint" onclick="showAdminPage('stocklevel-print')"><span class="quick-action-icon">🖨️</span><div class="quick-action-label">Print / Report</div></div>
         </div>
@@ -4585,6 +4588,11 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
       <div class="section-hdr"><span class="section-title2">✏️ Manage</span></div>
       <button class="export-icon-btn" id="exportBtn-slBox-manage" style="display:none;" onclick="openBoxExportModal('slBox-manage','Manage')" title="Export">📥</button>
       <div class="card"><div id="slBox-manage"><div class="loading"><span class="spinner"></span>Loading...</div></div></div>
+    </div>
+
+    <div class="page-section" id="admin-stocklevel-product">
+      <div class="section-hdr"><span class="section-title2">📝 Entry Product</span></div>
+      <div class="card"><div id="slBox-product"><div class="loading"><span class="spinner"></span>Loading...</div></div></div>
     </div>
 
     <div class="page-section" id="admin-stocklevel-today">
@@ -9476,7 +9484,7 @@ const SECTION_LABEL_MAP = {
   'stocklevel-tag': 'Stock Level',
   'stocklevel-photos': 'Stock Level',
   'stocklevel-manage': 'Stock Level',
-  'stocklevel-today': 'Stock Level',
+  'stocklevel-today': 'Stock Level', 'stocklevel-product': 'Stock Level',
   'stocklevel-failed': 'Stock Level',
   'stocklevel-print': 'Stock Level',
   pettycash: 'Petty Cash', 'pettycash-overview': 'Petty Cash', 'pettycash-txn': 'Petty Cash',
@@ -12172,10 +12180,13 @@ function chatEnsureUi_() {
   p.querySelector('#chatFab').onclick = function () { chatShowNew_(); };
   document.body.appendChild(p);
   // The floating 💬 launcher was removed (23-12-2026). Chat opens from the More page (Chat tile) instead.
-  const bot = document.createElement('button'); bot.id = 'vsrBotLauncher'; bot.type = 'button'; bot.title = 'VSR ସହାୟକ';
-  bot.innerHTML = '🤖'; bot.onclick = () => chatOpenTarget_({ kind: 'dm', to: { k: 'vsrbot', n: 'VSR ସହାୟକ' }, title: 'VSR ସହାୟକ' });
-  document.body.appendChild(bot);
-  try { initFloatFabDrag_(['vsrBotLauncher'], 'vsrBotFabPos'); } catch (e) {}
+  // Floating VSR Sahayak button: admin login only. Employees reach chat from the Chat tile instead.
+  if (state.__loginKind === 'admin') {
+    const bot = document.createElement('button'); bot.id = 'vsrBotLauncher'; bot.type = 'button'; bot.title = 'VSR ସହାୟକ';
+    bot.innerHTML = '🤖'; bot.onclick = () => chatOpenTarget_({ kind: 'dm', to: { k: 'vsrbot', n: 'VSR ସହାୟକ' }, title: 'VSR ସହାୟକ' });
+    document.body.appendChild(bot);
+    try { initFloatFabDrag_(['vsrBotLauncher'], 'vsrBotFabPos'); } catch (e) {}
+  }
 }
 // Chat is on for everybody; it has no Access setting.
 function chatBlocked_() { return false; }
@@ -19334,6 +19345,7 @@ function showAdminPage(page, opts) {
   if(page==='stocklevel-photos') slPageEnter('photos', slRenderPhotos);
   if(page==='stocklevel-manage') slPageEnter('manage', slRenderManage);
   if(page==='stocklevel-today') slPageEnter('today', slRenderToday);
+  if(page==='stocklevel-product') slPageEnter('product', slRenderEntryProduct);
   if(page==='stocklevel-failed') slPageEnter('failed', slRenderFailed);
   if(page==='pettycash' || page.indexOf('pettycash-')===0) pcPageEnter_(page);
   if(page==='stocklevel-print') { SL.printFilters = { entryType: '', counter: '', dateMode: 'all', dateFrom: '', dateTo: '' }; slPageEnter('print', slRenderPrintOptions); }
@@ -25715,7 +25727,7 @@ function dsrTagValid(s) { return /^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]+$/.test(
 // Refresh tap.)
 var PORTAL_STOCKDSR_LIVE_PAGES = ['dsr', 'dsr-today', 'dsr-status', 'dsr-missing', 'dsr-daterange', 'dsr-newentry',
   'dsr-advorder', 'outletissue', 'rdr', 'stockentry', 'stocklevel', 'stocklevel-overview', 'stocklevel-counter',
-  'stocklevel-sales', 'stocklevel-tag', 'stocklevel-photos', 'stocklevel-manage', 'stocklevel-today', 'stocklevel-failed',
+  'stocklevel-sales', 'stocklevel-tag', 'stocklevel-photos', 'stocklevel-manage', 'stocklevel-today', 'stocklevel-product', 'stocklevel-failed',
   'stocktransfer', 'mystocktransfer'];
 var PORTAL_LAST_SEEN_STOCK_TS = 0, PORTAL_LAST_SEEN_DSR_TS = 0;
 async function pollForStockDsrChanges_() {
@@ -26333,7 +26345,7 @@ function slRetryCurrentPage() {
   const box = slBox();
   const name = box && box.id.replace('slBox-', '');
   const fns = { overview: slRenderOverview, counter: slRenderCounter, sales: slRenderSales, tag: slRenderTag,
-    photos: slRenderPhotos, manage: slRenderManage, today: slRenderToday, failed: slRenderFailed, print: slRenderPrintOptions };
+    photos: slRenderPhotos, manage: slRenderManage, today: slRenderToday, product: slRenderEntryProduct, failed: slRenderFailed, print: slRenderPrintOptions };
   if (name && fns[name]) slPageEnter(name, fns[name]);
 }
 function slLoading(b) { b.innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>'; }
@@ -26979,6 +26991,91 @@ async function slRenderToday(box) {
     });
     box.innerHTML = html;
   } catch (e) { slError(box, null); }
+}
+
+// Entry Product: Stock Entry rows of ONE chosen Entry Type ("Receiving Stock" or "Opening Stock")
+// for a chosen date (Today / Yesterday / Custom Date) and an optional counter. The user picks the
+// Entry Type first, then the date, then taps Show Entries. Sold items stay listed too.
+const SL_EP = { type: '', counter: '', mode: 'today', from: '', to: '' };
+function slEpRange_() {
+  const today = todayYMD();
+  if (SL_EP.mode === 'yesterday') {
+    const d = new Date(today + 'T00:00:00'); d.setDate(d.getDate() - 1);
+    const y = toYMD(d); return { start: y, end: y };
+  }
+  if (SL_EP.mode === 'custom') {
+    if (!SL_EP.from || !SL_EP.to) return null;
+    return { start: SL_EP.from, end: SL_EP.to };
+  }
+  return { start: today, end: today };
+}
+function slEpResetResults_() {
+  const out = document.getElementById('slEpResult');
+  if (out) out.innerHTML = '';
+}
+function slEpSetMode(mode) {
+  SL_EP.mode = mode;
+  slRenderEntryProduct(slBox());
+}
+async function slRenderEntryProduct(box) {
+  await slEnsureMeta();
+  const counterOpts = ['', ...SL.counters, SL.mainHub];
+  box.innerHTML = `
+    <div class="form-2col">
+      <div class="form-row"><label>Entry Type</label>
+        <select class="uniform-select" id="slEpType" onchange="SL_EP.type=this.value;slEpResetResults_()">
+          <option value="">-- Select Entry Type --</option>
+          <option value="Receiving Stock">Receiving Stock</option>
+          <option value="Opening Stock">Opening Stock</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Counter</label>
+        <select class="uniform-select" id="slEpCounter" onchange="SL_EP.counter=this.value;slEpResetResults_()">
+          ${counterOpts.map(c => `<option value="${escHtml(c)}">${c ? escHtml(c) : 'All Counters'}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-row"><label>Date</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">${[['today', 'Today'], ['yesterday', 'Yesterday'], ['custom', 'Custom Date']].map(([m, l]) => slBoxBtn(l, SL_EP.mode === m, `slEpSetMode('${m}')`)).join('')}</div>
+    </div>
+    <div class="form-2col" id="slEpCustomBox" style="${SL_EP.mode === 'custom' ? '' : 'display:none;'}">
+      <div class="form-row"><label>From</label><input type="date" lang="en-GB" id="slEpFrom" value="${SL_EP.from}" onchange="SL_EP.from=this.value"></div>
+      <div class="form-row"><label>To</label><input type="date" lang="en-GB" id="slEpTo" value="${SL_EP.to}" onchange="SL_EP.to=this.value"></div>
+    </div>
+    <button class="btn-primary" style="width:100%;margin-top:6px;" onclick="slLoadEntryProduct()">🔍 Show Entries</button>
+    <div id="slEpResult" style="margin-top:12px;"></div>`;
+  const t = document.getElementById('slEpType'); if (t) t.value = SL_EP.type;
+  const c = document.getElementById('slEpCounter'); if (c) c.value = SL_EP.counter || '';
+}
+async function slLoadEntryProduct() {
+  const out = document.getElementById('slEpResult');
+  if (!out) return;
+  if (!SL_EP.type) { out.innerHTML = '<div class="empty-state"><p>Select an Entry Type first.</p></div>'; return; }
+  const range = slEpRange_();
+  if (!range) { out.innerHTML = '<div class="empty-state"><p>Select both From and To date.</p></div>'; return; }
+  out.innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
+  try {
+    const [stockRes, soldRes] = await Promise.all([
+      slApi({ action: 'listStock', counter: '', q: '', limit: 100000 }),
+      slApi({ action: 'dailySales', start: range.start, end: range.end })
+    ]);
+    if (!stockRes || !stockRes.ok) { slError(out, stockRes); return; }
+    if (!soldRes || !soldRes.ok) { slError(out, soldRes); return; }
+    const all = (stockRes.rows || []).concat(soldRes.rows || []);
+    let rows = all.filter(r => r.entryType === SL_EP.type && r.entryDate && r.entryDate >= range.start && r.entryDate <= range.end);
+    if (SL_EP.counter) rows = rows.filter(r => String(r.counter || '').trim() === SL_EP.counter);
+    rows.sort((a, b) => {
+      const d = String(b.entryDate).localeCompare(String(a.entryDate));
+      if (d) return d;
+      return String(a.tagNo || '').localeCompare(String(b.tagNo || ''), undefined, { numeric: true, sensitivity: 'base' });
+    });
+    if (!rows.length) { out.innerHTML = `<div class="empty-state"><p>No ${escHtml(SL_EP.type)} entries found for this period.</p></div>`; return; }
+    const pcs = rows.reduce((s, r) => s + (parseFloat(r.qty) || 1), 0);
+    out.innerHTML = `<div class="kd-note">${escHtml(SL_EP.type)} — <b>${rows.length}</b> entr${rows.length === 1 ? 'y' : 'ies'} — <b>${pcs}</b> pcs</div>
+      <div class="kd-table-wrap"><table class="kd-table"><thead><tr><th>Date</th><th>Tag</th><th>Product</th><th>Design</th><th>Counter</th><th>Qty</th><th>Wt</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td>${fmtDMY(r.entryDate)}</td><td><b>${escHtml(r.tagNo || 'Non Tag')}</b></td><td>${escHtml(properCase(r.productName))}</td><td>${escHtml(properCase(r.design) || '—')}</td><td>${escHtml(r.counter || 'Main Hub')}</td><td style="text-align:center;">${parseFloat(r.qty) || 1}</td><td style="text-align:right;">${slFmtWt(r.weight)}</td></tr>`).join('') +
+      `</tbody></table></div>`;
+  } catch (e) { slError(out, null); }
 }
 
 // Duplicate/sold rejections that happened while an employee was offline — logged automatically by the
