@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 23-12-2026 11:22 IST -->
+<!-- Build: 23-12-2026 15:55 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -3235,6 +3235,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
     <div class="page-section" id="emp-more">
       <div class="section-hdr"><span class="section-title2">☰ More</span></div>
       <div class="quick-actions-grid">
+        <div class="quick-action-btn" onclick="chatOpen_()"><span class="quick-action-icon">💬</span><div class="quick-action-label">Chat</div><div class="quick-action-sub">Messages with colleagues</div></div>
         <div class="quick-action-btn" onclick="openChangePassword('emp')"><span class="quick-action-icon">🔑</span><div class="quick-action-label">Change Password</div><div class="quick-action-sub">Update login</div></div>
         <div class="quick-action-btn" onclick="openThemePickerModal()"><span class="quick-action-icon">🎨</span><div class="quick-action-label">Theme</div><div class="quick-action-sub" id="empMoreThemeLabel">Purple &amp; Pink</div></div>
         <div class="quick-action-btn" onclick="showEmpPage('profile')"><span class="quick-action-icon">🪪</span><div class="quick-action-label">Profile</div><div class="quick-action-sub">Your details</div></div>
@@ -12169,13 +12170,11 @@ function chatEnsureUi_() {
   p.innerHTML = '<div id="chatHead"></div><div id="chatBody"></div><div id="chatBar"></div><button type="button" id="chatFab" title="New chat">✏️</button>';
   p.querySelector('#chatFab').onclick = function () { chatShowNew_(); };
   document.body.appendChild(p);
-  const l = document.createElement('button'); l.id = 'chatLauncher'; l.type = 'button'; l.title = 'Chat';
-  l.innerHTML = '💬<span class="chatLBadge"></span>'; l.onclick = () => chatOpen_();
-  document.body.appendChild(l);
+  // The floating 💬 launcher was removed (23-12-2026). Chat opens from the More page (Chat tile) instead.
   const bot = document.createElement('button'); bot.id = 'vsrBotLauncher'; bot.type = 'button'; bot.title = 'VSR ସହାୟକ';
   bot.innerHTML = '🤖'; bot.onclick = () => chatOpenTarget_({ kind: 'dm', to: { k: 'vsrbot', n: 'VSR ସହାୟକ' }, title: 'VSR ସହାୟକ' });
   document.body.appendChild(bot);
-  try { initFloatFabDrag_(['chatLauncher'], 'vsrChatFabPos'); initFloatFabDrag_(['vsrBotLauncher'], 'vsrBotFabPos'); } catch (e) {}
+  try { initFloatFabDrag_(['vsrBotLauncher'], 'vsrBotFabPos'); } catch (e) {}
 }
 // Chat is on for everybody; it has no Access setting.
 function chatBlocked_() { return false; }
