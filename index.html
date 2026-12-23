@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 23-12-2026 11:30 IST -->
+<!-- Build: 23-12-2026 11:22 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -16570,7 +16570,8 @@ function switchSettingsTab(tab) {
 async function loadPermFeatureList(forRole) {
   window.__permFeaturesByRole = window.__permFeaturesByRole || {};
   if (window.__permFeaturesByRole[forRole]) return window.__permFeaturesByRole[forRole];
-  const cacheKey = 'vsrGoldPermFeaturesCache_' + forRole;
+  // v2 key: drops older cached option lists (they still included options now removed for employees)
+  const cacheKey = 'vsrGoldPermFeaturesCache_v2_' + forRole;
   let cachedRes = null;
   try {
     const cached = localStorage.getItem(cacheKey);
@@ -21375,7 +21376,7 @@ function renderLoyaltyResults(res, resultsEl, who) {
         ${photoHtml}
         <table class="loy-detail">
           <tr><td>Customer Name</td><td class="loy-hl-val">${properCase(r.custName)}</td></tr>
-          <tr><td>Employee</td><td>${properCase(r.empName)}</td></tr>
+          ${who === 'admin' ? '<tr><td>Employee</td><td>' + properCase(r.empName) + '</td></tr>' : ''}
           <tr><td>Occupation</td><td>${properCase(r.occupation)}</td></tr>
           <tr><td>Organization</td><td>${properCase(r.orgName)}</td></tr>
           <tr><td>Address</td><td>${properCase(r.address)}</td></tr>
@@ -29714,14 +29715,14 @@ function gaRowsHtml(rows) {
         <div class="dsr-receipt-body">
           <div class="dsr-cust-name" style="color:#b3261e;font-weight:800;">${properCase(r.custName)}</div>
           <div class="dsr-meta-row">📱 ${r.mobile} &nbsp;·&nbsp; ₹${r.amount} &nbsp;·&nbsp; 📅 Enrolled: ${fmtDMY(r.enrollDate)}</div>
-          <div class="dsr-meta-row" style="border-bottom:none;">👤 ${properCase(r.employee)}</div>
+          ${adm ? `<div class="dsr-meta-row" style="border-bottom:none;">👤 ${properCase(r.employee)}</div>` : ''}
           ${gaInvalidBlock_(r, k)}
         </div></div>` : `<div class="dsr-receipt-card">
         <div class="dsr-receipt-hd"><span class="dsr-receipt-id">🌟 Plan #${r.planNo} — ${r.planType}</span><span class="kd-pill gold">₹${r.amount}</span></div>
         <div class="dsr-receipt-body">
           <div class="dsr-cust-name">${properCase(r.custName)}</div>
           <div class="dsr-meta-row">📱 ${r.mobile} &nbsp;·&nbsp; 📍 ${properCase(r.town) || '—'}, ${properCase(r.state) || '—'}</div>
-          <div class="dsr-meta-row" style="border-bottom:none;">👤 ${properCase(r.employee)} &nbsp;·&nbsp; 📅 Enrolled: ${fmtDMY(r.enrollDate)}</div>
+          <div class="dsr-meta-row" style="border-bottom:none;">${adm ? '👤 ' + properCase(r.employee) + ' &nbsp;·&nbsp; ' : ''}📅 Enrolled: ${fmtDMY(r.enrollDate)}</div>
           ${r.canEdit !== undefined ? `<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
             ${r.canEdit ? `<button class="btn-sm btn-view" style="font-size:11px;" onclick="gaEditOpen_('${escJs(String(r.planNo))}','${escJs(r.planType)}','${adm ? 'admin' : 'emp'}')">✏️ Edit</button>` : ''}
             ${adm ? `<button class="btn-sm" style="font-size:11px;" onclick="gaToggleEdit_('${escJs(String(r.planNo))}','${escJs(r.planType)}',${r.editAllowed ? 'false' : 'true'})">${r.editAllowed ? '🔒 Turn Off Employee Edit' : '🔓 Allow Employee Edit'}</button>` : ''}
@@ -33550,7 +33551,7 @@ function slStockLookupCardHtml(it, statusText) {
   const rows = [['Type', it.type], ['Product', properCase(it.productName)], ['Design', properCase(it.design)], ['Tunch', it.tunch], ['Weight (gm)', it.weight],
     ['Gross / Net (gm)', it.gross ? (it.gross + ' / ' + it.net) : ''], ['Carat', it.carat], ['Clarity / Color', [it.clarity, it.color].filter(Boolean).join(' / ')],
     ['Certificate No', it.certNo], ['Bangle Size', fmtSize(it.bangleSize)], ['Ring Size', fmtSize(it.ringSize)], ['Length', fmtSize(it.length)],
-    ['Product From', it.productFrom], ['Counter', it.counter], ['Entry', (it.entryType || '') + (it.entryDate ? ' · ' + fmtDMY(it.entryDate) : '')], ['Entered By', properCase(it.enteredBy)]]
+    ['Product From', it.productFrom], ['Counter', it.counter], ['Entry', (it.entryType || '') + (it.entryDate ? ' · ' + fmtDMY(it.entryDate) : '')], ['Entered By', state.__loginKind === 'admin' ? properCase(it.enteredBy) : '']]
     .filter(r => r[1] !== '' && r[1] !== undefined && r[1] !== null);
   return `<div class="kd-card" style="padding:14px;margin-bottom:10px;">
     <div style="margin-bottom:10px;">${statusText}</div>
@@ -33622,7 +33623,7 @@ function dsrMergedTagCardHtml(it, statusText, saleRow, idx, who, rrAllowed) {
 
   const stockOnlyRows = [
     ['Product From', it.productFrom], ['Counter', it.counter],
-    ['Entry', (it.entryType || '') + (it.entryDate ? ' · ' + fmtDMY(it.entryDate) : '')], ['Entered By', properCase(it.enteredBy)]
+    ['Entry', (it.entryType || '') + (it.entryDate ? ' · ' + fmtDMY(it.entryDate) : '')], ['Entered By', isAdm ? properCase(it.enteredBy) : '']
   ].filter(r => r[1] !== '' && r[1] !== undefined && r[1] !== null);
   tableRows += stockOnlyRows.map(r => `<tr><td class="lbl">${escHtml(r[0])}</td><td class="val">${escHtml(r[1])}</td></tr>`).join('');
 
