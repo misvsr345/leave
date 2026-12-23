@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 23-12-2026 15:55 IST -->
+<!-- Build: 23-12-2026 16:28 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -3928,6 +3928,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
               <div class="card-title">👤 Select Employee</div>
               <p style="font-size:11.5px;color:var(--text3);margin-bottom:10px;">All access sections are always shown below. Pick an employee here to tick the boxes that already apply to them — everything else stays unticked. Tick/untick whatever you need, then save.</p>
               <select id="settingsEmpSelect" class="uniform-select" onchange="onSettingsEmpSelected()"><option value="">-- Loading employees... --</option></select>
+              <button class="btn-secondary btn-sm" style="margin-top:8px;" onclick="openMultiEmpSelect_()">👥 Multiple Employee Selection</button>
             </div>
             <div id="settingsEmpPermBody"><div class="loading"><span class="spinner"></span>Loading...</div></div>
 
@@ -16725,7 +16726,6 @@ function rebuildSettingsEmpSelect_() {
   const current = sel.value;
   window.__settingsEmpList = directEmpCache;
   sel.innerHTML = '<option value="">-- Select Employee --</option>' +
-    '<option value="__ALL__">🌐 All Employees</option>' +
     directEmpCache.map(e => `<option value="${escJs(e.empId)}">${e.name} (${e.empId})</option>`).join('');
   if (current) sel.value = current;
 }
@@ -16740,7 +16740,6 @@ async function loadSettingsEmpList() {
     // a normal dropdown choice like any employee, so it's reachable the same
     // way, and admin can still come back and fine-tune one person afterward.
     sel.innerHTML = '<option value="">-- Select Employee --</option>' +
-      '<option value="__ALL__">🌐 All Employees</option>' +
       directEmpCache.map(e => `<option value="${escJs(e.empId)}">${e.name} (${e.empId})</option>`).join('');
     sel.dataset.loaded = '1';
   };
@@ -16843,23 +16842,55 @@ function renderSettingsEmpBody(emp) {
   }
 }
 
-// vartistai" — the bulk "apply to everyone" tool used to be a separate
-// buried collapsed card under every single employee's own panel. Now it's
-// a normal choice in the SAME dropdown ("🌐 All Employees"), so picking it
-// shows just this — Module Access only, since Leave Type Access and
-// Detailed Sub-Option Access are saved per-person and have no bulk
-// endpoint — and after saving, the admin can switch the dropdown back to
-// one specific employee to fine-tune just them, same checkboxes reused.
+// Multiple Employee Selection panel: every employee is listed with a tick box
+// (all ticked by default, plus a Select All box above them). The access tree
+// below is saved only for the ticked employees; unticked employees are removed
+// from the access sheet. Leave Type Access is saved for the same ticked list.
+function openMultiEmpSelect_() {
+  const sel = document.getElementById('settingsEmpSelect');
+  if (sel) sel.value = '';
+  renderSettingsAllEmpBody();
+}
+
 function renderSettingsAllEmpBody() {
   const body = document.getElementById('settingsEmpPermBody');
   const features = (window.__permFeaturesByRole && window.__permFeaturesByRole.emp && window.__permFeaturesByRole.emp.features) || [];
+  const list = (directEmpCache || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const empRows = list.map(e => `<label style="display:flex;align-items:center;gap:9px;padding:5px 2px;cursor:pointer;"><input type="checkbox" class="multi-emp-check" data-emp-id="${escHtml_(e.empId)}" data-emp-name="${escHtml_(e.name)}" checked onchange="multiEmpRowChanged_()" style="width:17px;height:17px;flex-shrink:0;accent-color:var(--purple);cursor:pointer;"><span style="font-size:12.5px;color:var(--text2);">${escHtml_(properCase(e.name))} (${escHtml_(e.empId)})</span></label>`).join('');
   body.innerHTML = `
-  <p style="font-size:11px;color:var(--text3);margin:0 0 12px;padding:8px 10px;background:#fff8e1;border:1px solid var(--gold);border-radius:8px;">🌐 This sets access for <b>every employee at once</b> — it overwrites each person's individual settings here. Pick someone by name above afterwards to fine-tune just them.</p>
+  <div class="card" style="padding:10px 14px;margin-bottom:10px;">
+    <div style="font-weight:700;font-size:13.5px;">👥 Multiple Employee Selection</div>
+    <p style="font-size:11px;color:var(--text3);margin:6px 0 8px;padding:8px 10px;background:#fff8e1;border:1px solid var(--gold);border-radius:8px;">Tick the employees who should get the access below. Untick anyone who should not. Save writes this access for the ticked employees only; unticked employees are removed from the access sheet.</p>
+    <label style="display:flex;align-items:center;gap:9px;padding:6px 2px;cursor:pointer;font-weight:700;"><input type="checkbox" id="multiEmpSelectAll" checked onchange="multiEmpToggleAll_(this.checked)" style="width:17px;height:17px;flex-shrink:0;accent-color:var(--purple);cursor:pointer;"><span style="font-size:12.5px;">Select All</span></label>
+    <div id="multiEmpList" style="max-height:260px;overflow:auto;border-top:1px solid var(--border);margin-top:4px;padding-top:4px;">${empRows || '<div style="font-size:11px;color:var(--text3);">No employees loaded.</div>'}</div>
+    <div id="multiEmpCount" style="font-size:11px;color:var(--text3);margin-top:6px;"></div>
+  </div>
   <div id="settingsAllEmpGranularBody">
     ${buildPermAccordionHtml(features, null, 'settings-perm-check-allemp', 'allemp', 'onSettingsCheckChangeEmp', {0: _empLeaveTypeExtraHtml_(null, '', 'allEmp')})}
     <button class="btn-secondary" style="width:100%;margin-top:6px;margin-bottom:8px;" onclick="resetSettingsAllEmpChecks()">🔄 Reset (Select All / Deselect All)</button>
-    <button class="btn-primary" id="settingsSaveAllEmpBtn" style="width:100%;margin-top:6px;background:var(--red);" onclick="saveSettingsAllEmpAccess()">💾 Save For ALL Employees</button>
+    <button class="btn-primary" id="settingsSaveAllEmpBtn" style="width:100%;margin-top:6px;" onclick="saveSettingsAllEmpAccess()">💾 Save For Selected Employees</button>
   </div>`;
+  multiEmpRowChanged_();
+}
+
+function multiEmpToggleAll_(on) {
+  document.querySelectorAll('.multi-emp-check').forEach(cb => { cb.checked = on; });
+  multiEmpRowChanged_();
+}
+
+// Keeps the Select All box and the "N of M selected" line in step with the employee ticks.
+function multiEmpRowChanged_() {
+  const all = Array.from(document.querySelectorAll('.multi-emp-check'));
+  const n = all.filter(cb => cb.checked).length;
+  const sa = document.getElementById('multiEmpSelectAll');
+  if (sa) { sa.checked = all.length > 0 && n === all.length; sa.indeterminate = n > 0 && n < all.length; }
+  const cnt = document.getElementById('multiEmpCount');
+  if (cnt) cnt.textContent = n + ' of ' + all.length + ' employees selected';
+}
+
+function getMultiEmpSelection_() {
+  return Array.from(document.querySelectorAll('.multi-emp-check')).filter(cb => cb.checked)
+    .map(cb => ({ id: cb.dataset.empId, name: cb.dataset.empName }));
 }
 
 // Active / Inactive toggle for one employee (MIS / Director only). Inactive blocks the employee at login only;
@@ -16905,7 +16936,6 @@ function onSettingsEmpSelected() {
   const alertListEl = document.getElementById('empAlertActiveList');
   if (alertListEl) alertListEl.innerHTML = ''; // cleared on every switch — re-filled below only for a real single employee
   if (!empId) { renderSettingsEmpBody(null); return; }
-  if (empId === '__ALL__') { renderSettingsAllEmpBody(); return; }
   const emp = (window.__settingsEmpList || []).find(e => e.empId === empId);
   if (!emp) { renderSettingsEmpBody(null); return; }
 
@@ -17045,11 +17075,7 @@ async function saveSettingsEmpGranular(empId, empName) {
   });
 }
 
-// v-redesign: bulk-apply the SAME unified tree to every employee at
-// once — same confirm() safety dialog as before, now covering the whole
-// tree (Detailed Sub-Option + Leave Types) instead of just Module
-// Access, bundled into the same two backend calls saveSettingsEmpGranular
-// uses, both with empId:'__ALL__'.
+// Saves the access tree for the employees ticked in the Multiple Employee Selection panel.
 function resetSettingsAllEmpChecks() {
   const checks = Array.from(document.querySelectorAll('.settings-perm-check-allemp'));
   if (checks.length === 0) return;
@@ -17061,16 +17087,19 @@ function resetSettingsAllEmpChecks() {
 }
 
 async function saveSettingsAllEmpAccess() {
-  if (!confirm('This will overwrite Access for EVERY employee. Continue?')) return;
+  const picked = getMultiEmpSelection_();
+  if (!picked.length) { toast('Tick at least one employee first', 'error'); return; }
+  const ids = picked.map(p => p.id).join(',');
+  if (!confirm('Save this access for ' + picked.length + ' selected employee(s)? Employees who are not ticked will be removed from the access sheet.')) return;
   const payload = {
-    page: 'saveIndividualEmpPermsAPI', empId: '__ALL__', empName: 'All Employees',
+    page: 'saveIndividualEmpPermsAPI', empId: '__SELECTED__', empIds: ids, empName: 'Selected employees',
     callerRole: state.adminRole, callerEmail: state.adminEmail
   };
   document.querySelectorAll('.settings-perm-check-allemp').forEach(cb => {
     payload[cb.dataset.key] = cb.checked ? 'true' : 'false';
   });
   const ltaPayload = {
-    page: 'saveEmpLeaveTypeAccessAPI', empId: '__ALL__', empName: 'All Employees',
+    page: 'saveEmpLeaveTypeAccessAPI', empId: picked[0].id, empIds: ids, empName: 'Selected employees',
     casual: document.getElementById('allEmpLtaCasualCheck').checked ? 'true' : 'false',
     sick: document.getElementById('allEmpLtaSickCheck').checked ? 'true' : 'false',
     emergency: document.getElementById('allEmpLtaEmergencyCheck').checked ? 'true' : 'false',
@@ -17078,25 +17107,18 @@ async function saveSettingsAllEmpAccess() {
     specialLimit: document.getElementById('allEmpLtaSpecialLimit').value.trim(),
     callerRole: state.adminRole, callerEmail: state.adminEmail
   };
-  const idem = makeIdemKey(['emplaccess_all', Date.now()]);
+  const idem = makeIdemKey(['emplaccess_selected', Date.now()]);
   if (isDuplicateSubmission(idem)) { toast('Already saving, please wait...', 'info'); return; }
-  await withButtonLock(document.getElementById('settingsSaveAllEmpBtn'), '⏳ Saving for everyone...', async () => {
+  await withButtonLock(document.getElementById('settingsSaveAllEmpBtn'), '⏳ Saving...', async () => {
     try {
       const [res, ltaRes] = await Promise.all([jsonpWriteOnce(payload, idem), jsonpReliable(ltaPayload)]);
       if (res.ok && ltaRes.ok) {
-        toast('✅ ' + (res.message || 'Access updated for all employees'), 'success');
-        // If an employee is currently selected in the dropdown, refresh
-        // their visible checkboxes so the screen matches what was just saved.
-        const sel = document.getElementById('settingsEmpSelect');
-        if (sel && sel.value && sel.value !== '__ALL__') {
-          loadSettingsEmpGranular(sel.value, '');
-          loadSettingsEmpLeaveTypeAccess(sel.value);
-        }
+        toast('✅ ' + (res.message || 'Access saved'), 'success');
       } else {
         toast((res.error || ltaRes.error) || 'Save failed', 'error');
       }
     } catch(e) {
-      toast('⚠️ No confirmation from server — check a few employees before saving again.', 'error');
+      toast('⚠️ No confirmation from server — check the access sheet before saving again.', 'error');
     }
   });
 }
