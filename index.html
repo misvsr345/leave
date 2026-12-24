@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 23-12-2026 21:25 IST -->
+<!-- Build: 24-12-2026 12:40 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -53,7 +53,10 @@
      (e.g. just a signature, not the whole surrounding paper) gets saved). -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+<script>document.documentElement.classList.add('perms-pending');setTimeout(function(){document.documentElement.classList.remove('perms-pending');},6000);</script>
 <style>
+/* Employee tiles stay hidden until their permissions are known, so a tile the employee cannot use never flashes on screen. */
+html.perms-pending .quick-action-btn{visibility:hidden !important;}
 :root {
   /* v-fix (request — portal's default
      look, before any theme is picked from the More menu, now matches the
@@ -19168,6 +19171,7 @@ async function applyAdminRoleRestrictions() {
     });
     mirrorMoreFlyout_();
     state.loyaltyPerms = null; // null = unrestricted (full access everywhere)
+    permsReveal_();
     const pendingTitle = document.querySelector('#admin-pending .section-title2');
     if(pendingTitle) pendingTitle.textContent = '⏳ Pending Approvals';
     return;
@@ -19232,6 +19236,7 @@ async function applyAdminRoleRestrictions() {
 
   const pendingTitle = document.querySelector('#admin-pending .section-title2');
   if(pendingTitle) pendingTitle.textContent = '⏳ Pending Leave Approvals';
+  permsReveal_();
   // Note: do NOT force-navigate here. adminLogin()/restoreSession() already
   // land the admin on showAdminPage('modulepicker') (the Section page)
   // before calling this function — this used to override that with
@@ -23564,13 +23569,15 @@ const EMP_FEATURE_ELEMENTS = {
 // side, just against the employee's own button IDs. Fails open (shows
 // everything) if permissions can't load, so a network blip never locks
 // someone out of features they should have.
+function permsReveal_() { document.documentElement.classList.remove('perms-pending'); }
+
 async function applyEmpGranularRestrictions() {
   let perms = {};
   try {
     const res = await jsonpReliable({ page: 'getIndividualEmpPermsAPI', empId: state.empId });
     if (res.ok) perms = res.permissions || {};
   } catch (e) {
-    return; // fail open — leave everything visible
+    permsReveal_(); return; // fail open — leave everything visible
   }
   applyEmpGranularRestrictionsFromPerms(perms);
 }
@@ -23588,7 +23595,7 @@ async function applyEmpGranularRestrictions() {
 // own login fetch, avoiding a redundant round-trip) do real work.
 const MODULE_TILES_OWNED_ = ['empQALeaveModule', 'empQALoyaltyModule', 'empQAKpiModule'];
 function applyEmpGranularRestrictionsFromPerms(perms) {
-  if (!perms || Object.keys(perms).length === 0) return;
+  if (!perms || Object.keys(perms).length === 0) { permsReveal_(); return; }
   window.__empPermsCache_ = perms; mkApplyPerms_();
 
   const sectionLoyaltyOn = perms.section_loyalty !== false;
@@ -23625,6 +23632,7 @@ function applyEmpGranularRestrictionsFromPerms(perms) {
       else if (MODULE_TILES_OWNED_.indexOf(id) < 0 && el.style.display === 'none') el.style.display = '';
     });
   });
+  permsReveal_();
 }
 
 function loadDsrHighlights(who) {
