@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 26-12-2026 21:04 IST -->
+<!-- Build: 26-12-2026 21:20 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -1081,6 +1081,9 @@ button.tb-chip:hover { background: rgba(255,255,255,0.28); }
 .ga-phbox img { display: none; width: 100%; max-height: 130px; object-fit: contain; border-radius: 8px; margin-bottom: 6px; cursor: zoom-in; }
 .nc-ph-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; border: 1px dashed var(--gold); border-radius: 6px; padding: 5px 6px; font-size: 10.5px; font-weight: 600; color: var(--text2); cursor: pointer; position: relative; background: var(--card-bg, transparent); }
 .nc-ph-btn input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+/* Same look as the Golden Aura photo buttons, for every Upload Image button in the portal */
+.nc-ph-btn { border: none; border-radius: 14px; padding: 4px 10px; font-size: 10.5px; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, #A87A0C, #D4AF37); box-shadow: 0 1px 3px rgba(74,14,143,0.25); white-space: nowrap; }
 .form-row label { display: block; font-size: 11px; font-weight: 700; color: var(--text3); text-transform: capitalize; letter-spacing: 1px; margin-bottom: 6px; }
 .form-row select, .form-row input, .form-row textarea {
   width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: var(--r2);
@@ -2583,14 +2586,12 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
 
         <div class="form-row"><label>Customer Signature Photo <span id="frqStarNcSigPhoto">*</span></label>
           <div class="nc-ph2col">
-            <label class="nc-ph-btn">📷 Camera<input type="file" id="ncSigPhotoCam" accept="image/*" capture="environment" onchange="ncPhotoChanged('ncSigPhoto','ncSigPhotoCam')"></label>
             <label class="nc-ph-btn">📷 Upload Image<input type="file" id="ncSigPhoto" accept="image/*" onchange="ncPhotoChanged('ncSigPhoto')"></label>
           </div>
           <div id="ncSigPhoto-fb" style="font-size:11px;color:var(--text3);margin-top:4px;"></div>
         </div>
         <div class="form-row"><label>Customer Photo <span id="frqStarNcCustPhoto">*</span></label>
           <div class="nc-ph2col">
-            <label class="nc-ph-btn">📷 Camera<input type="file" id="ncCustPhotoCam" accept="image/*" capture="environment" onchange="ncPhotoChanged('ncCustPhoto','ncCustPhotoCam')"></label>
             <label class="nc-ph-btn">📷 Upload Image<input type="file" id="ncCustPhoto" accept="image/*" onchange="ncPhotoChanged('ncCustPhoto')"></label>
           </div>
           <div id="ncCustPhoto-fb" style="font-size:11px;color:var(--text3);margin-top:4px;"></div>
@@ -2598,14 +2599,12 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
         <div class="form-row"><label>Aadhaar No <span id="frqStarNcAadhaarNo">*</span></label><input type="text" id="ncAadhaarNo" inputmode="numeric" maxlength="12" placeholder="12-digit Aadhaar number" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)"></div>
         <div class="form-row"><label>Aadhaar Card Front Photo <span id="frqStarNcAadhaarFront">*</span></label>
           <div class="nc-ph2col">
-            <label class="nc-ph-btn">📷 Camera<input type="file" id="ncAadhaarFrontCam" accept="image/*" capture="environment" onchange="ncPhotoChanged('ncAadhaarFront','ncAadhaarFrontCam')"></label>
             <label class="nc-ph-btn">📷 Upload Image<input type="file" id="ncAadhaarFront" accept="image/*" onchange="ncPhotoChanged('ncAadhaarFront')"></label>
           </div>
           <div id="ncAadhaarFront-fb" style="font-size:11px;color:var(--text3);margin-top:4px;"></div>
         </div>
         <div class="form-row"><label>Aadhaar Card Back Photo</label>
           <div class="nc-ph2col">
-            <label class="nc-ph-btn">📷 Camera<input type="file" id="ncAadhaarBackCam" accept="image/*" capture="environment" onchange="ncPhotoChanged('ncAadhaarBack','ncAadhaarBackCam')"></label>
             <label class="nc-ph-btn">📷 Upload Image<input type="file" id="ncAadhaarBack" accept="image/*" onchange="ncPhotoChanged('ncAadhaarBack')"></label>
           </div>
           <div id="ncAadhaarBack-fb" style="font-size:11px;color:var(--text3);margin-top:4px;"></div>
@@ -2613,7 +2612,6 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
         <div class="form-row"><label>Pan No</label><input type="text" id="ncPanNo" placeholder="Optional" maxlength="10"></div>
         <div class="form-row"><label>Pan Card Photo</label>
           <div class="nc-ph2col">
-            <label class="nc-ph-btn">📷 Camera<input type="file" id="ncPanPhotoCam" accept="image/*" capture="environment" onchange="ncPhotoChanged('ncPanPhoto','ncPanPhotoCam')"></label>
             <label class="nc-ph-btn">📷 Upload Image<input type="file" id="ncPanPhoto" accept="image/*" onchange="ncPhotoChanged('ncPanPhoto')"></label>
           </div>
           <div id="ncPanPhoto-fb" style="font-size:11px;color:var(--text3);margin-top:4px;"></div>
@@ -21604,7 +21602,6 @@ async function loyOpenEditForm(cardNo, cardType, who, context) {
         <a href="#" onclick="ecRemoveOldPhoto('${id}');return false;" style="color:var(--red);font-size:11px;margin-left:auto;white-space:nowrap;">✕ Remove</a>
       </div>` : ''}
       <div class="nc-ph2col">
-        <label class="nc-ph-btn">📷 Camera<input type="file" id="${id}Cam" accept="image/*" capture="environment" onchange="ncPhotoChanged('${id}','${id}Cam')"></label>
         <label class="nc-ph-btn">📷 Upload Image<input type="file" id="${id}" accept="image/*" onchange="ncPhotoChanged('${id}')"></label>
       </div>
       <div id="${id}-fb" style="font-size:11px;color:var(--text3);margin-top:4px;"></div>
@@ -29876,8 +29873,7 @@ function gaPhSlot_(who, key, label) {
     <div id="${id}" class="ga-phbox">
       <img id="${id}-img" alt="" onclick="seEditViewPhoto_(this.src)">
       <div class="ga-phbtns">
-        <label class="ga-phbtn">📷 Camera<input type="file" accept="image/*" capture="environment" onchange="gaPhPick_('${who}','${key}',this)"></label>
-        <label class="ga-phbtn alt">🖼️ Upload Image<input type="file" accept="image/*" data-direct="1" onchange="gaPhPick_('${who}','${key}',this)"></label>
+        <label class="ga-phbtn alt">🖼️ Upload Image<input type="file" accept="image/*" onchange="gaPhPick_('${who}','${key}',this)"></label>
       </div>
       <a href="#" id="${id}-rm" style="display:none;color:var(--red);font-size:10.5px;font-weight:700;margin-top:4px;" onclick="gaPhRemove_('${who}','${key}');return false;">✕ Remove</a>
     </div></div>`;
