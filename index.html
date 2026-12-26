@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 26-12-2026 11:58 IST -->
+<!-- Build: 26-12-2026 12:28 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -2794,6 +2794,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
 
     <div class="page-section" id="emp-walkins">
       <div class="section-hdr"><span class="section-title2">🚶 My Walk-ins</span></div>
+      <div id="walkinScopeBtns-emp" style="display:none;margin:0 0 8px;"></div>
       <div id="walkin-emp-mount"></div>
       <div id="empWalkinsReportBox"><div class="loading"><span class="spinner"></span>Loading...</div></div>
     </div>
@@ -4848,6 +4849,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
         <div class="quick-action-btn" id="adminQAWalkinMonth" onclick="wkOpen_('month')"><span class="quick-action-icon">📅</span><div class="quick-action-label">Running Month</div><div class="quick-action-sub">This month so far</div></div>
         <div class="quick-action-btn" id="adminQAWalkinCustom" onclick="wkOpen_('custom')"><span class="quick-action-icon">🔍</span><div class="quick-action-label">Custom Date</div><div class="quick-action-sub">Pick any date range</div></div>
       </div>
+      <div id="walkinEditReqBox" style="margin-top:12px;"></div>
     </div>
 
     <div class="page-section" id="admin-walkins-report">
@@ -8479,6 +8481,7 @@ async function adminLogin() {
         checkDutyAssignmentPopup_(false);
         checkStockPopups_();
         checkWalkinMissingAlert();
+        try { checkWalkinEditRequestPopup_(); } catch (eWe) {}
         checkPendingLeavePopup_();
         checkBlockedLeavesPopup_();
         try { checkDsrBlockReqPopup_(); } catch (e) {}
@@ -19404,6 +19407,7 @@ function showAdminPage(page, opts) {
   if(page==='login-activity') loadLoginActivity('admin');
   if(page==='empwise') loadEmployeeWisePage();
   if(page==='pending') renderPending();
+  if(page==='walkins') { try { loadWalkinEditRequests_(); } catch (eWk) {} }
   if(page==='notices') loadNoticesForAdmin();
   if(page==='leads') loadAdminLeadsHome();
   if(page==='extra-dsr') initExtraDsrCheck();
@@ -32654,6 +32658,7 @@ function initWalkinTrackPage(who) {
 // The header's 🔄 Refresh re-runs whatever From / To is in the pickers.
 function refreshWalkinTrackTable(who) {
   const scopeId = 'walkin-' + who;
+  if (who === 'emp' && window.__walkinEmpScope === 'log') { loadWalkinEditLog_(); return; }
   const s = document.getElementById(scopeId + '-start');
   const e = document.getElementById(scopeId + '-end');
   if (s && e && s.value && e.value) { applyDateScopeCustom(scopeId); return; }
@@ -32665,14 +32670,19 @@ async function loadWalkinTrackTable(who, start, end) {
   const box = document.getElementById(who === 'admin' ? 'walkinsReportBox' : 'empWalkinsReportBox');
   box.innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
   const params = { page: 'walkinTrackTableAPI', role: who === 'admin' ? 'ADMIN' : 'EMP' };
-  if (who !== 'admin') { params.empName = state.empName; params.empId = state.empId || ''; }
+  if (who !== 'admin') { params.empName = state.empName; params.empId = state.empId || ''; params.scope = window.__walkinEmpScope === 'all' ? 'all' : 'own'; }
   if (start && end) { params.start = start; params.end = end; }
   try {
     const res = await jsonpReliable(params);
     if (!res || !res.ok) throw new Error((res && res.error) || 'Failed to load.');
     // Client-side guard: keep only rows whose date lies inside From..To, so
     // a Today / custom pick can never show the whole sheet by accident.
-    if (who !== 'admin') { window.__walkinEmpAll = !!res.allEmp; window.__walkinEmpCanEdit = !!res.canEdit; }
+    if (who !== 'admin') {
+      window.__walkinEmpAll = !!res.allEmp;
+      window.__walkinEmpCanEdit = !!res.canEdit;
+      window.__walkinEmpCanSeeAll = !!res.canSeeAll;
+      walkinRenderScopeBtns_();
+    }
     let wkRows = res.rows || [];
     if (start && end) {
       wkRows = wkRows.filter(r => {
@@ -32708,7 +32718,7 @@ function filterWalkinTrackByEmployee(term) {
 function renderWalkinTrackTable(who, rows) {
   const box = document.getElementById(who === 'admin' ? 'walkinsReportBox' : 'empWalkinsReportBox');
   const isAdmin = who === 'admin';
-  const showAll = isAdmin || window.__walkinEmpAll === true;
+  const showAll = isAdmin || (window.__walkinEmpScope === 'all' && window.__walkinEmpAll === true);
   const canEdit = isAdmin || window.__walkinEmpCanEdit === true;
 
   // Admin's employee-name search box sits above the table/empty-state
@@ -32723,7 +32733,7 @@ function renderWalkinTrackTable(who, rows) {
 
   if (!rows.length) { box.innerHTML = searchBarHtml + '<div class="empty-state"><p>No walk-in entries found.</p></div>'; return; }
 
-  const rowHtml = r => `<tr id="wtRow-${r.rowNum}" style="border-bottom:1px solid var(--border);">
+  const rowHtml = r => `<tr id="wtRow-${r.rowNum}" data-emp="${escHtml(r.employee || '')}" style="border-bottom:1px solid var(--border);">
     <td style="padding:5px 8px;white-space:nowrap;">${r.date}</td>
     ${showAll ? `<td style="padding:5px 8px;font-weight:600;white-space:nowrap;">${properCase(r.employee)}</td>` : ''}
     <td class="wt-cell" data-k="deals" style="padding:5px 8px;text-align:center;">${r.deals}</td>
@@ -32804,15 +32814,18 @@ async function saveWalkinRowEdit(rowNum) {
   const tr = document.getElementById('wtRow-' + rowNum);
   if (!tr) return;
   const who = walkinWhoOf_(tr);
-  const payload = { page: 'updateWalkinTrackRow', role: who === 'admin' ? state.adminRole : 'EMP', empId: state.empId || '', rowNum: rowNum };
+  const ownRow = who === 'emp' && String(tr.dataset.emp || '').trim().toLowerCase() === String(state.empName || '').trim().toLowerCase();
+  const payload = who === 'emp'
+    ? { page: ownRow ? 'walkinEditRequestAPI' : 'updateWalkinTrackRow', role: 'EMP', empId: state.empId || '', empName: state.empName || '', rowNum: rowNum }
+    : { page: 'updateWalkinTrackRow', role: state.adminRole, rowNum: rowNum };
   tr.querySelectorAll('.wt-cell').forEach(td => {
     payload[td.dataset.k] = td.querySelector('input').value || 0;
   });
   toast('⏳ Saving...', 'info');
   try {
-    const res = await jsonpWriteOnce(payload, makeIdemKey(['wtEdit', rowNum]));
+    const res = await jsonpWriteOnce(payload, makeIdemKey(['wtEdit', rowNum, ownRow ? 'req' : 'dir']));
     if (res && res.ok) {
-      toast('✅ Row updated', 'success');
+      toast(ownRow ? '📨 Request sent to MIS for approval' : '✅ Row updated', 'success');
       refreshWalkinTrackTable(who);
     } else {
       toast('❌ ' + ((res && res.error) || 'Update failed'), 'error');
@@ -32820,6 +32833,133 @@ async function saveWalkinRowEdit(rowNum) {
   } catch (e) {
     toast('❌ Network error: ' + e.message, 'error');
   }
+}
+
+// Greeter / CRM: "My Entries" and "All Employees" as separate buttons.
+function walkinRenderScopeBtns_() {
+  const box = document.getElementById('walkinScopeBtns-emp');
+  if (!box) return;
+  if (!window.__walkinEmpCanSeeAll) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const cur = window.__walkinEmpScope === 'all' ? 'all' : 'own';
+  box.style.display = '';
+  box.innerHTML = `<div class="filter-bar">
+    <button class="filter-btn${cur === 'own' ? ' active' : ''}" onclick="walkinSetEmpScope_('own')">👤 My Entries</button>
+    <button class="filter-btn${cur === 'all' ? ' active' : ''}" onclick="walkinSetEmpScope_('all')">👥 All Employees</button>
+    <button class="filter-btn${cur === 'log' ? ' active' : ''}" onclick="walkinSetEmpScope_('log')">📜 Edit Log</button>
+  </div>`;
+}
+function walkinSetEmpScope_(scope) {
+  window.__walkinEmpScope = scope;
+  if (scope === 'log') { walkinRenderScopeBtns_(); loadWalkinEditLog_(); return; }
+  const s = document.getElementById('walkin-emp-start');
+  const e = document.getElementById('walkin-emp-end');
+  const y = walkinYesterdayYMD_();
+  const start = (s && s.value) ? s.value : y;
+  const end = (e && e.value) ? e.value : y;
+  loadWalkinTrackTable('emp', start, end);
+}
+
+// Edit Log (Greeter / CRM and MIS): every direct edit, request, approval
+// and rejection, newest first.
+async function loadWalkinEditLog_() {
+  const box = document.getElementById('empWalkinsReportBox');
+  if (!box) return;
+  box.innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
+  try {
+    const res = await jsonpReliable({ page: 'walkinEditLogAPI', role: 'EMP', empId: state.empId || '', empName: state.empName || '' });
+    if (!res || !res.ok) throw new Error((res && res.error) || 'Failed to load.');
+    const rows = res.rows || [];
+    const body = rows.length ? rows.map(r => `<tr style="border-bottom:1px solid var(--border);">
+        <td style="padding:5px 8px;white-space:nowrap;">${escHtml(r.ts)}</td>
+        <td style="padding:5px 8px;white-space:nowrap;">${escHtml(properCase(r.by))}</td>
+        <td style="padding:5px 8px;white-space:nowrap;">${escHtml(r.type)}</td>
+        <td style="padding:5px 8px;white-space:nowrap;">${escHtml(properCase(r.employee))}</td>
+        <td style="padding:5px 8px;white-space:nowrap;">${escHtml(r.date)}</td>
+        <td style="padding:5px 8px;font-size:11.5px;white-space:nowrap;">${escHtml(r.oldVals)}</td>
+        <td style="padding:5px 8px;font-size:11.5px;white-space:nowrap;">${escHtml(r.newVals)}</td>
+      </tr>`).join('')
+      : '<tr><td colspan="7" style="text-align:center;color:var(--text3);">No edit log entries yet.</td></tr>';
+    box.innerHTML = `<div class="card"><div class="card-title">📜 Walk-in Edit Log — latest ${rows.length}</div>
+      <div class="scroll-x-visible" style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+        <thead><tr style="background:var(--purple-bg);">
+          <th style="padding:6px 8px;text-align:left;">When</th><th style="padding:6px 8px;text-align:left;">By</th>
+          <th style="padding:6px 8px;text-align:left;">Type</th><th style="padding:6px 8px;text-align:left;">Employee</th>
+          <th style="padding:6px 8px;text-align:left;">Date</th><th style="padding:6px 8px;text-align:left;">Old</th><th style="padding:6px 8px;text-align:left;">New</th>
+        </tr></thead>
+        <tbody>${body}</tbody>
+      </table></div></div>`;
+  } catch (e) {
+    box.innerHTML = '<div class="empty-state"><p>' + escHtml(e.message) + '</p></div>';
+  }
+}
+
+// MIS side: pending Walk-in edit requests with old vs new values.
+const WK_FIELDS_ = [['deals', 'Deals'], ['goldenPlans', 'Golden Plans'], ['loyaltyCards', 'Loyalty Enrolls'], ['purchased', 'Purchased'], ['nonPurchased', 'Non-Purchased'], ['googleReview', 'Google Review'], ['instagram', 'Instagram'], ['facebook', 'Facebook'], ['whatsapp', 'Whatsapp']];
+async function loadWalkinEditRequests_() {
+  const box = document.getElementById('walkinEditReqBox');
+  if (!box) return;
+  try {
+    const res = await jsonpReliable({ page: 'walkinEditRequestsAPI', role: state.adminRole || '' });
+    const list = (res && res.ok) ? (res.requests || []) : [];
+    if (!list.length) { box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="card" style="border-left:4px solid #1d4ed8;">
+      <div class="card-title" style="color:#1d4ed8;">✏️ Walk-in Edit Requests — ${list.length} pending</div>
+      ${list.map(walkinEditReqCardHtml_).join('')}
+    </div>`;
+  } catch (e) { box.innerHTML = ''; }
+}
+function walkinEditReqCardHtml_(r) {
+  const rows = WK_FIELDS_.map((f, i) => {
+    const o = Number(r.oldVals[i]) || 0;
+    const n = Number(r.newVals[i]) || 0;
+    const changed = o !== n;
+    return `<tr${changed ? ' style="background:#eff6ff;font-weight:700;"' : ''}><td style="padding:4px 6px;">${f[1]}</td><td style="text-align:center;">${o}</td><td style="text-align:center;">${n}</td></tr>`;
+  }).join('');
+  const key = escJs(r.key);
+  return `<div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin:8px 0;">
+    <div style="font-weight:700;">${escHtml(properCase(r.employee))} — ${escHtml(r.date)}</div>
+    <div style="font-size:11.5px;opacity:.75;margin-bottom:6px;">Requested by ${escHtml(properCase(r.requestedBy))} on ${escHtml(r.requestedAt)}</div>
+    <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+      <thead><tr><th style="text-align:left;padding:4px 6px;">Field</th><th>Old</th><th>New</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn-primary" style="flex:1;padding:6px;" onclick="walkinEditDecide_('${key}','approve')">✅ Approve</button>
+      <button class="btn-secondary" style="flex:1;padding:6px;" onclick="walkinEditDecide_('${key}','reject')">✕ Reject</button>
+    </div>
+  </div>`;
+}
+async function walkinEditDecide_(key, decision) {
+  try {
+    const res = await jsonpWriteOnce({ page: 'walkinEditDecideAPI', role: state.adminRole || '', adminEmail: state.adminEmail || '', key: key, decision: decision }, makeIdemKey(['wkdec', key, decision]));
+    if (res && res.ok) { toast(res.message || 'Done', 'success'); loadWalkinEditRequests_(); }
+    else toast('❌ ' + ((res && res.error) || 'Failed'), 'error');
+  } catch (e) { toast('❌ Network error: ' + e.message, 'error'); }
+}
+function checkWalkinEditRequestPopup_() {
+  if (!adminCan_('walkins')) return;
+  jsonpReliable({ page: 'walkinEditRequestsAPI', role: state.adminRole || '' }).then(res => {
+    if (!res || !res.ok || !res.count) return;
+    const n = res.count;
+    _queueAutoPopup_(() => showWalkinEditRequestPopup_(n));
+  }).catch(() => { /* background check, never blocks login */ });
+}
+function showWalkinEditRequestPopup_(n) {
+  const existing = document.getElementById('walkinEditReqPopup');
+  if (existing) existing.remove();
+  const div = document.createElement('div');
+  div.id = 'walkinEditReqPopup';
+  div.className = 'modal-overlay show';
+  div.innerHTML = `<div class="modal-box" style="max-width:360px;">
+    <div class="modal-title">✏️ Walk-in Edit Requests</div>
+    ${dpTable_(['Item', 'Count'], [['<b style="color:#1d4ed8;">Edit requests awaiting approval</b>', n]])}
+    <div style="display:flex;gap:8px;">
+      <button class="btn-secondary" style="flex:1;" onclick="document.getElementById('walkinEditReqPopup').remove()">Later</button>
+      <button class="btn-primary" style="flex:1;" onclick="document.getElementById('walkinEditReqPopup').remove();showAdminPage('walkins')">✏️ View</button>
+    </div>
+  </div>`;
+  document.body.appendChild(div);
 }
 
 function loadStockReport(who, mode) {
