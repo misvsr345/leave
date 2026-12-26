@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 26-12-2026 17:14 IST -->
+<!-- Build: 26-12-2026 17:20 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -28752,6 +28752,7 @@ function seItemHtml(n) {
             <button type="button" class="btn-sm" data-role="chCam">📷 Camera</button>
             <button type="button" class="btn-sm" data-role="chGal">🖼 Gallery</button>
             <button type="button" class="btn-sm" data-role="chId">🔢 Photo ID</button>
+            <button type="button" class="btn-sm" data-role="chLive">📡 Live QR</button>
           </div>
           <input type="file" accept="image/*" capture="environment" data-role="fileCam" style="display:none;">
           <input type="file" accept="image/*" data-role="fileGal" style="display:none;">
@@ -28832,6 +28833,13 @@ function seWireItem(scope, b) {
   seR(b,'chCam').addEventListener('click', () => seR(b,'fileCam').click());
   seR(b,'chGal').addEventListener('click', () => seR(b,'fileGal').click());
   seR(b,'chId').addEventListener('click', () => { seR(b,'idRow').classList.remove('se-hide'); seR(b,'photoCode').focus(); });
+  seR(b,'chLive').addEventListener('click', () => liveQrOpen(url => {
+    b._photo = url;
+    seR(b,'phTxt').textContent = 'Photo received from phone (Live QR)';
+    const pv = seR(b,'prev'); pv.src = dsrPhotoViewUrl(url); pv.classList.add('show');
+    seR(b,'phRemove').style.display = 'inline-block';
+    seR(b,'phChoose').classList.add('se-hide');
+  }));
   seR(b,'photoCodeBtn').addEventListener('click', () => sePhotoCodeUse(b));
 }
 function seSetTagMsg(b, cls, txt) { const m = seR(b,'tagMsg'); m.className = 'se-msg ' + cls; m.textContent = txt; }
@@ -29135,6 +29143,75 @@ async function sePhotoQrOpen() {
   };
   tick();
   SE_QR_TIMER = setInterval(tick, 1000);
+}
+// ---- Live QR: every photo upload option can use this. The open form waits, the phone
+// scans the QR, takes/crops the photo and Syncs it, and the photo lands in the form directly.
+var LIVE_SESS = null;
+function sePhotoQrLib_() {
+  return new Promise((resolve, reject) => {
+    if (window.QRCode) { resolve(); return; }
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+    sc.onload = resolve; sc.onerror = reject;
+    document.head.appendChild(sc);
+  });
+}
+function liveStop_() {
+  if (LIVE_SESS && LIVE_SESS.timer) clearInterval(LIVE_SESS.timer);
+  LIVE_SESS = null;
+  const m = document.getElementById('liveQrModal'); if (m) m.remove();
+  const b = document.getElementById('liveWaitBanner'); if (b) b.remove();
+}
+function liveIdentity_() {
+  const isDirectorAdmin = String(state.adminRole || '').toUpperCase().indexOf('DIRECTOR') > -1;
+  return { empId: isDirectorAdmin ? 'MD' : String(state.empId || '').trim(), empName: String(state.empName || state.adminName || '').trim() };
+}
+async function liveQrOpen(onPhoto) {
+  const who = liveIdentity_();
+  if (!who.empId && !who.empName) { toast('Login again to use Live QR.', 'error'); return; }
+  let res = null;
+  try { res = await jsonpReliable({ page: 'liveSessionCreateAPI', empId: who.empId, empName: who.empName }); } catch (e) { res = null; }
+  if (!res || !res.ok) { toast((res && res.error) || 'Could not start Live QR. Try again.', 'error'); return; }
+  const url = WEB_APP_URL + '?page=photoPage&live=' + encodeURIComponent(res.sid);
+  try { await sePhotoQrLib_(); } catch (e) { toast('Could not load the QR library. Check internet.', 'error'); return; }
+  liveStop_();
+  const div = document.createElement('div');
+  div.id = 'liveQrModal'; div.className = 'modal-overlay show';
+  div.innerHTML = '<div class="modal-box" style="max-width:340px;text-align:center;">'
+    + '<div class="modal-title">📡 Live QR</div>'
+    + '<div style="font-size:12px;margin-bottom:8px;">Scan with phone camera. This QR closes once the phone opens. Take the photo, crop, then Sync. The photo comes here.</div>'
+    + '<div id="liveQrBox" style="display:flex;justify-content:center;"></div>'
+    + '<div style="display:flex;justify-content:flex-end;margin-top:12px;"><button class="btn-sm" id="liveQrDismiss">✕ Dismiss</button></div></div>';
+  document.body.appendChild(div);
+  new QRCode(document.getElementById('liveQrBox'), { text: url, width: 220, height: 220 });
+  document.getElementById('liveQrDismiss').onclick = liveStop_;
+  LIVE_SESS = { sid: res.sid, since: 0, opened: false, timer: null, expires: Date.now() + (Number(res.expiresIn) || 3600) * 1000, onPhoto: onPhoto };
+  LIVE_SESS.timer = setInterval(livePoll_, 2000);
+}
+async function livePoll_() {
+  const S = LIVE_SESS; if (!S) return;
+  if (Date.now() > S.expires) { liveStop_(); toast('Live QR expired. Make a new one.', 'info'); return; }
+  let r = null;
+  try { r = await jsonpReliable({ page: 'liveSessionPollAPI', sid: S.sid, since: S.since }); } catch (e) { return; }
+  if (!r || !r.ok) { liveStop_(); toast((r && r.error) || 'Live session ended.', 'error'); return; }
+  if (r.opened && !S.opened) {
+    S.opened = true;
+    const m = document.getElementById('liveQrModal'); if (m) m.remove();
+    const b = document.createElement('div'); b.id = 'liveWaitBanner';
+    b.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0a1940;color:#d4af37;padding:12px 16px;border-radius:12px;font-weight:700;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);';
+    b.innerHTML = '⏳ Phone is open. Waiting for the photo… <button class="btn-sm" id="liveWaitCancel" style="margin-left:8px;">Cancel</button>';
+    document.body.appendChild(b);
+    document.getElementById('liveWaitCancel').onclick = liveStop_;
+  }
+  if (r.urls && r.urls.length) {
+    const url = r.urls[r.urls.length - 1];
+    const cb = S.onPhoto;
+    liveStop_();
+    try { cb(url); } catch (e) {}
+    toast('Photo received from phone', 'success');
+    return;
+  }
+  S.since = r.total;
 }
 // (tag coming back from a sold DSR) used to always ask for a fresh photo even when that exact tag's
 // photo is already sitting in the Sold sheet. The live tag lookup already returns item.photo (the
