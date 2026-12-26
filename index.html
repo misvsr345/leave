@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 24-12-2026 12:40 IST -->
+<!-- Build: 26-12-2026 11:25 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -5271,7 +5271,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
     <div class="modal-title">✏️ Modify Leave</div>
     <div class="modal-sub" id="modifyModalSub">Update your leave dates</div>
     <div style="background:var(--orange-bg);border-left:3px solid var(--orange);padding:9px 12px;border-radius:0 8px 8px 0;font-size:11.5px;color:var(--orange);font-weight:600;margin-bottom:14px;line-height:1.6;">
-      ⚠️ Modifying will reset this leave to <b>Pending</b> and send it for fresh MIS approval. A new approval mail will be sent once approved again.
+      ✏️ This is a <b>MODIFY REQUEST</b>. Your approved leave stays as it is. If MIS approves, the new dates replace it. If MIS rejects, your original dates and status come back.
     </div>
     <div class="form-2col">
       <div class="form-row"><label>New Start Date</label><input type="date" lang="en-GB" id="modifyStart" onchange="refreshModifyConflicts()"></div>
@@ -10057,7 +10057,7 @@ function renderMyLeaves(filter) {
   if(leaves.length === 0) {
     html = '<div class="empty-state"><span class="emoji">📭</span><p>No leaves found</p></div>';
   } else {
-    leaves.forEach(l => { html += leaveCardHTML(l, true); });
+    leaves.forEach(l => { html += modifyBannerHTML_(l) + leaveCardHTML(l, true); });
   }
   document.getElementById('myLeavesContainer').innerHTML = html;
 }
@@ -20147,7 +20147,7 @@ function showPendingLeavePopup_(count, warned) {
   div.className = 'modal-overlay show';
   div.innerHTML = `<div class="modal-box" style="max-width:360px;">
     <div class="modal-title">⏳ Pending Leaves</div>
-    ${dpTable_(['Item', 'Count'], [['Leave requests awaiting action', count]])}
+    ${dpTable_(['Item', 'Count'], [['Leave requests awaiting action', count]].concat(((state.allLeaves||[]).filter(isModifyReq_).length) ? [['<b style="color:#1d4ed8;">✏️ MODIFY REQUEST</b>', (state.allLeaves||[]).filter(isModifyReq_).length]] : []))}
     ${(warned && warned.length) ? dpTable_(['Employee', 'Warning'], warned.map(l => [escHtml_(l.name) + '<br><span style="opacity:.65;">' + escHtml_(l.type) + '</span>', '<span style="color:#b3261e;font-weight:700;">' + l.warn.map(escHtml_).join('<br>') + '</span>'])) : ''}
     <div style="display:flex;gap:8px;">
       <button class="btn-secondary" style="flex:1;" onclick="document.getElementById('pendingLeavePopupModal').remove()">Later</button>
@@ -35628,6 +35628,16 @@ function openRejectedList_() {
   openModal('rejectedListModal');
 }
 
+// MODIFY REQUEST (26-12-2026): a mobile modify keeps the old approved
+// leave until MIS decides. Such rows carry the modify note in Reason.
+function isModifyReq_(l) {
+  return !!l && typeof l.reason === 'string' && l.reason.indexOf('Modification requested via Mobile Portal') === 0 &&
+    (l.status === 'Pending' || l.status === 'MIS_Approved');
+}
+function modifyBannerHTML_(l) {
+  if (!isModifyReq_(l)) return '';
+  return '<div style="background:#1d4ed8;color:#fff;font-weight:800;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;padding:6px 12px;border-radius:10px 10px 0 0;margin-top:8px;">✏️ MODIFY REQUEST</div>';
+}
 function renderPending() {
   let pending = state.allLeaves.filter(l => l.status==='Pending' || l.status==='MIS_Approved');
   // Oldest first — the longest-waiting requests surface at the top
@@ -35654,7 +35664,7 @@ function renderPending() {
   if(pending.length === 0) {
     html = '<div class="empty-state"><span class="emoji">✅</span><p>' + 'No pending approvals.' + '</p></div>';
   } else {
-    pending.forEach(l => { html += adminLeaveCardHTML(l); });
+    pending.forEach(l => { html += modifyBannerHTML_(l) + adminLeaveCardHTML(l); });
   }
   document.getElementById('pendingContainer').innerHTML = html;
   try { updateRejectedBadge_(); } catch (eB) {}
