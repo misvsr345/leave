@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 26-12-2026 18:00 IST -->
+<!-- Build: 26-12-2026 21:04 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -12914,6 +12914,36 @@ function dsrPhotoPendRender_(items) {
     </tbody></table></div></div>`;
 }
 function dsrPhotoPendUpload_(k) {
+  const old = document.getElementById('pendOptModal'); if (old) old.remove();
+  const ov = document.createElement('div'); ov.id = 'pendOptModal'; ov.className = 'modal-overlay show';
+  ov.innerHTML = '<div class="modal-box" style="max-width:320px;text-align:center;"><div class="modal-title">📷 Upload Image</div>'
+    + '<div style="display:flex;flex-direction:column;gap:8px;margin:10px 0;"><button class="btn-sm btn-primary" id="pendOptCam">📷 Camera / 🖼 Gallery</button>'
+    + '<button class="btn-sm" id="pendOptSrv">🗂 From Server</button><button class="btn-sm" id="pendOptId">🔢 Photo ID</button><button class="btn-sm" id="pendOptLive">📡 Live QR</button></div>'
+    + '<button class="btn-sm" id="pendOptClose">✕ Close</button></div>';
+  document.body.appendChild(ov);
+  const close = () => ov.remove();
+  document.getElementById('pendOptClose').onclick = close;
+  document.getElementById('pendOptCam').onclick = () => { close(); dsrPhotoPendFilePick_(k); };
+  document.getElementById('pendOptSrv').onclick = () => { close(); srvPhotoOpen_((c, u) => dsrPhotoPendSaveUrl_(k, u, c), 'DSR'); };
+  document.getElementById('pendOptId').onclick = () => { close(); photoIdAsk_('DSR', (c, u) => dsrPhotoPendSaveUrl_(k, u, c)); };
+  document.getElementById('pendOptLive').onclick = () => { close(); liveQrOpen(u => dsrPhotoPendSaveUrl_(k, u, 'Live QR')); };
+}
+// Saves a photo link (from server, Photo ID or Live QR) for a pending DSR item, same result as a picked file.
+function dsrPhotoPendSaveUrl_(k, url, code) {
+  const x = (window.__dsrPhotoPend_ || [])[k]; if (!x || !url) return;
+  toast('Saving photo ' + code + '...', 'info');
+  _fetchWithTimeout(DSR_GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'savePhoto', rowNum: x.rowNum, kind: x.kind, photo: url, dsrId: x.dsrId }) }, 90000)
+    .then(r => r.json()).then(res => {
+      if (res && res.status === 'success') {
+        toast('✅ Photo uploaded for ' + x.dsrId, 'success');
+        dsrPhotoMarkDone_(x);
+        window.__dsrPhotoPend_ = (window.__dsrPhotoPend_ || []).filter(o => o !== x);
+        dsrPhotoPendRender_(window.__dsrPhotoPend_);
+        if (window.__dsrTodayRes_emp) { try { loadDsrToday('emp'); } catch (e) {} }
+      } else toast((res && res.message) || 'Photo upload failed — please try again', 'error');
+    }).catch(() => toast('Photo upload failed (network) — please try again', 'error'));
+}
+function dsrPhotoPendFilePick_(k) {
   window.__dsrPhotoPendIdx_ = k;
   let inp = document.getElementById('dsrPhotoPendFile');
   if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'dsrPhotoPendFile'; inp.style.display = 'none'; inp.onchange = function () { dsrPhotoPendPicked_(this); }; document.body.appendChild(inp); }
@@ -20872,6 +20902,21 @@ function ncPhotoChanged(inputId, srcId) {
 // (same as the earlier crop/preview removal) — no OCR, no status text, no
 // submit-time gate. The backend's own independent OCR re-check inside
 // loyaltySubmitCardAPI_ is untouched and keeps doing this server-side.
+function ncPhIdAsk_(inputId, code) {
+  photoIdAsk_(code, (c, url) => ncPhSetUrl_(inputId, url, c));
+}
+function ncPhLive_(inputId) {
+  liveQrOpen(url => ncPhSetUrl_(inputId, url, 'Live QR'));
+}
+function ncPhServer_(inputId, code) {
+  srvPhotoOpen_((c, url) => ncPhSetUrl_(inputId, url, c), code);
+}
+function ncPhSetUrl_(inputId, url, code) {
+  const inp = document.getElementById(inputId); if (inp) inp.value = '';
+  state.confirmedPhotos = state.confirmedPhotos || {}; state.confirmedPhotos[inputId] = url;
+  const fb = document.getElementById(inputId + '-fb');
+  if (fb) fb.innerHTML = '✓ Photo from server (' + code + ') <a href="#" onclick="ncPhotoClear(\'' + inputId + '\');return false;" style="color:var(--red);margin-left:8px;">✕ Remove</a>';
+}
 function ncPhotoClear(inputId) {
   // v-fix: clears BOTH the Camera and Gallery inputs for this field now
   // (see ncPhotoChanged above) — only one of the two ever actually has a
@@ -23907,6 +23952,15 @@ function openDsrEditModal(idx, who) {
 // it's selected, same compression approach used everywhere else in
 // DSR — so Save just sends whatever's already ready, no extra step.
 let __dsrEditNewPhotoBase64 = null;
+function dsrEditPhotoOpt_(kind) {
+  const setIt = (url, code) => {
+    __dsrEditNewPhotoBase64 = url;
+    const st = document.getElementById('dsrEditPhotoStatus'); if (st) st.textContent = 'Photo from ' + code + ' — will be used on save';
+  };
+  if (kind === 'srv') srvPhotoOpen_((c, u) => setIt(u, c), 'DSR');
+  else if (kind === 'id') photoIdAsk_('DSR', (c, u) => setIt(u, c));
+  else liveQrOpen(u => setIt(u, 'Live QR'));
+}
 function dsrEditPhotoSelected(inp) {
   const f = inp.files[0];
   if (!f) return;
@@ -26169,6 +26223,35 @@ function dsrfSetPhotoData(who, eid, pfx, dataUrl) {
   const pv = document.getElementById(`dsrfPp-${pfx}-${who}-${eid}`); if (pv) { pv.src = dataUrl; pv.classList.add('show'); }
   const rm = document.getElementById(`dsrfPr-${pfx}-${who}-${eid}`); if (rm) rm.style.display = 'inline-block';
 }
+// DSR photo: Photo ID box (shown on click) and Live QR, same flow as Stock Entry.
+function dsrfPhIdToggle_(who, eid, pfx) {
+  const box = document.getElementById(`dsrfPi-${pfx}-${who}-${eid}`); if (!box) return;
+  box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
+  const inp = document.getElementById(`dsrfPc-${pfx}-${who}-${eid}`); if (inp && box.style.display === 'flex') inp.focus();
+}
+function dsrfPhSetUrl_(who, eid, pfx, url, how) {
+  const hid = document.getElementById(`dsrfPh-${pfx}-${who}-${eid}`);
+  if (hid) hid.value = '';
+  dsrfSetPhotoData(who, eid, pfx, url);
+  const t = document.getElementById(`dsrfPt-${pfx}-${who}-${eid}`); if (t) { t.textContent = how; t.className = 'phn'; }
+}
+async function dsrfPhotoIdUse_(who, eid, pfx) {
+  const inp = document.getElementById(`dsrfPc-${pfx}-${who}-${eid}`);
+  const code = ((inp && inp.value) || '').trim().toUpperCase();
+  if (!code) { toast('Type the Photo ID first.', 'error'); return; }
+  let res = null;
+  try { res = await jsonpReliable({ page: 'photoCodeConsumeAPI', code: code, purpose: 'DSR' }); } catch (e) { res = null; }
+  if (!res || !res.ok) { toast((res && res.error) || 'Photo ID not valid.', 'error'); return; }
+  inp.value = '';
+  document.getElementById(`dsrfPi-${pfx}-${who}-${eid}`).style.display = 'none';
+  dsrfPhSetUrl_(who, eid, pfx, res.url, 'Photo connected from Photo ID ' + code);
+}
+function dsrfPhServer_(who, eid, pfx) {
+  srvPhotoOpen_((code, url) => dsrfPhSetUrl_(who, eid, pfx, url, 'Photo selected from server (ID ' + code + ')'), 'DSR');
+}
+function dsrfPhLive_(who, eid, pfx) {
+  liveQrOpen(url => dsrfPhSetUrl_(who, eid, pfx, url, 'Photo received from phone (Live QR)'));
+}
 
 // Fills the Gold / Diamond block of one DSR item from a stock record. Every field stays editable.
 // (Stock "Bill No" is the purchase bill, so it is deliberately NOT copied into the DSR sale Bill No.)
@@ -28088,6 +28171,13 @@ function slEditPhotoChanged(inp) {
   };
   rd.readAsDataURL(f);
 }
+function slPhServer_() { srvPhotoOpen_((c, u) => slPhSetUrl_(u, c), 'STK'); }
+function slPhSetUrl_(url, code) {
+  SL.editPhoto = url;
+  const txtEl = document.getElementById('slF-phTxt'); if (txtEl) txtEl.textContent = 'Photo from ' + code + ' — will replace existing photo on save';
+  const pv = document.getElementById('slF-prev'); if (pv) { pv.src = dsrPhotoViewUrl(url); pv.style.display = 'block'; }
+  const rm = document.getElementById('slF-phRemoveNew'); if (rm) rm.style.display = 'inline-block';
+}
 function slEditPhotoRemoveNew() {
   SL.editPhoto = '';
   if (document.getElementById('seEditSaveBtn')) {   // Edit Stock page: current photo is shown separately
@@ -28753,6 +28843,7 @@ function seItemHtml(n) {
             <button type="button" class="btn-sm" data-role="chGal">🖼 Gallery</button>
             <button type="button" class="btn-sm" data-role="chId">🔢 Photo ID</button>
             <button type="button" class="btn-sm" data-role="chLive">📡 Live QR</button>
+            <button type="button" class="btn-sm" data-role="chSrv">🗂 From Server</button>
           </div>
           <input type="file" accept="image/*" capture="environment" data-role="fileCam" style="display:none;">
           <input type="file" accept="image/*" data-role="fileGal" style="display:none;">
@@ -28839,6 +28930,13 @@ function seWireItem(scope, b) {
     const pv = seR(b,'prev'); pv.src = dsrPhotoViewUrl(url); pv.classList.add('show');
     seR(b,'phRemove').style.display = 'inline-block';
   }));
+  seR(b,'chSrv').addEventListener('click', () => srvPhotoOpen_((code, url) => {
+    b._photo = url; b._photoCode = code;
+    seR(b,'phTxt').textContent = 'Photo selected from server (ID ' + code + ')';
+    const pv = seR(b,'prev'); pv.src = dsrPhotoViewUrl(url); pv.classList.add('show');
+    seR(b,'phRemove').style.display = 'inline-block';
+    seR(b,'phChoose').classList.add('se-hide');
+  }, 'STK'));
   seR(b,'photoCodeBtn').addEventListener('click', () => sePhotoCodeUse(b));
 }
 function seSetTagMsg(b, cls, txt) { const m = seR(b,'tagMsg'); m.className = 'se-msg ' + cls; m.textContent = txt; }
@@ -29074,9 +29172,9 @@ async function sePhotoCodeUse(b) {
   if (!code) { seR(b,'phTxt').textContent = 'Type the Photo ID first.'; return; }
   seR(b,'phTxt').textContent = 'Checking Photo ID…';
   try {
-    const res = await jsonpReliable({ page: 'photoCodeConsumeAPI', code: code });
+    const res = await jsonpReliable({ page: 'photoCodeConsumeAPI', code: code, purpose: 'STK' });
     if (!res || !res.ok) { seR(b,'phTxt').textContent = (res && res.error) || 'Photo ID not valid.'; return; }
-    b._photo = res.url;
+    b._photo = res.url; b._photoCode = '';
     inp.value = '';
     seR(b,'phTxt').textContent = 'Photo connected from Photo ID ' + code + ' (no re-upload needed)';
     const pv = seR(b,'prev'); pv.src = res.url; pv.classList.add('show');
@@ -29242,6 +29340,94 @@ function liveAccept_() {
 // existing Drive URL, same direct-link pattern used for DSR items — see dsrfSetPhotoData above), so
 // reuse it here instead of making the employee re-take/re-upload it. Only a tag with NO existing
 // photo on file still shows the normal Upload Photo prompt.
+// ════ Photos From Server: this employee's unused photos, kept 48 hours ════
+function srvFmtDT_(ms) {
+  const d = new Date(ms), p = n => String(n).padStart(2, '0');
+  return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+// Generic Photo ID box for any photo option: asks for the ID, checks its purpose on the server, then hands back the photo.
+function photoIdAsk_(purpose, onPick) {
+  const old = document.getElementById('pidModal'); if (old) old.remove();
+  const ov = document.createElement('div'); ov.id = 'pidModal'; ov.className = 'modal-overlay show';
+  ov.innerHTML = '<div class="modal-box" style="max-width:360px;width:94vw;text-align:center;"><div class="modal-title">🔢 Photo ID</div>'
+    + '<div style="font-size:12px;margin:6px 0 8px;">Type the Photo ID shown on the phone. It works once.</div>'
+    + '<div style="display:flex;gap:6px;"><input type="text" id="pidInput" placeholder="Photo ID from phone" maxlength="30" autocomplete="off" style="flex:1;text-transform:uppercase;"><button class="btn-sm btn-primary" id="pidUse">Use</button></div>'
+    + '<div id="pidMsg" style="font-size:12px;margin-top:8px;"></div>'
+    + '<div style="display:flex;justify-content:flex-end;margin-top:10px;"><button class="btn-sm" id="pidClose">✕ Close</button></div></div>';
+  document.body.appendChild(ov);
+  document.getElementById('pidClose').onclick = () => ov.remove();
+  document.getElementById('pidUse').onclick = async () => {
+    const msg = document.getElementById('pidMsg');
+    const code = (document.getElementById('pidInput').value || '').trim().toUpperCase();
+    if (!code) { msg.textContent = 'Type the Photo ID first.'; return; }
+    msg.textContent = 'Checking…';
+    let res = null;
+    try { res = await jsonpReliable({ page: 'photoCodeConsumeAPI', code: code, purpose: purpose }); } catch (e) { res = null; }
+    if (!res || !res.ok) { msg.textContent = (res && res.error) || 'Photo ID not valid.'; return; }
+    ov.remove();
+    onPick(res.code || code, res.url);
+  };
+}
+function srvPhotoClose_() {
+  ['srvPhotoPrev', 'srvPhotoModal'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
+}
+async function srvPhotoOpen_(onPick, purpose) {
+  const who = liveIdentity_();
+  if (!who.empId && !who.empName) { toast('Login again to use server photos.', 'error'); return; }
+  srvPhotoClose_();
+  const ov = document.createElement('div'); ov.id = 'srvPhotoModal'; ov.className = 'modal-overlay show';
+  ov.innerHTML = '<div class="modal-box" style="max-width:420px;width:94vw;text-align:center;"><div class="modal-title">🗂 Photos From Server</div>'
+    + '<div id="srvPhotoMsg" style="font-size:12px;margin:6px 0 10px;">Loading…</div>'
+    + '<div id="srvPhotoGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;max-height:60vh;overflow:auto;"></div>'
+    + '<div style="display:flex;justify-content:flex-end;margin-top:10px;"><button class="btn-sm" id="srvPhotoClose">✕ Close</button></div></div>';
+  document.body.appendChild(ov);
+  document.getElementById('srvPhotoClose').onclick = srvPhotoClose_;
+  let res = null;
+  try { res = await jsonpReliable({ page: 'photoLibListAPI', empId: who.empId, empName: who.empName, purpose: purpose || 'STK' }); } catch (e) { res = null; }
+  if (!document.getElementById('srvPhotoModal')) return;   // closed while loading
+  const msg = document.getElementById('srvPhotoMsg');
+  if (!res || !res.ok) { msg.textContent = (res && res.error) || 'Could not load photos. Try again.'; return; }
+  if (!res.photos.length) { msg.textContent = 'No unused photos in the last 48 hours.'; return; }
+  msg.textContent = 'Tap a photo to see it large. Photos stay for 48 hours until used.';
+  const grid = document.getElementById('srvPhotoGrid');
+  res.photos.forEach(p => {
+    const tile = document.createElement('div');
+    tile.style.cssText = 'border:1px solid #d4af37;border-radius:8px;padding:4px;cursor:pointer;background:#fff;';
+    const img = document.createElement('img'); img.src = dsrPhotoViewUrl(p.url); img.alt = '';
+    img.style.cssText = 'width:100%;height:100px;object-fit:cover;border-radius:6px;display:block;';
+    const cap = document.createElement('div'); cap.style.cssText = 'font-size:11px;margin-top:4px;';
+    cap.textContent = p.code + ' · ' + srvFmtDT_(p.at);
+    tile.appendChild(img); tile.appendChild(cap);
+    tile.onclick = () => srvPhotoPreview_(p, onPick);
+    grid.appendChild(tile);
+  });
+}
+function srvPhotoPreview_(p, onPick) {
+  const old = document.getElementById('srvPhotoPrev'); if (old) old.remove();
+  let zoom = 1;
+  const ov = document.createElement('div'); ov.id = 'srvPhotoPrev'; ov.className = 'modal-overlay show'; ov.style.zIndex = '100000';
+  ov.innerHTML = '<div class="modal-box" style="max-width:520px;width:96vw;text-align:center;"><div style="font-size:12px;margin-bottom:6px;">' + p.code + ' · ' + srvFmtDT_(p.at) + '</div>'
+    + '<div style="max-height:60vh;overflow:auto;border-radius:8px;"><img id="srvPrevImg" alt="" style="max-width:100%;display:block;margin:0 auto;transform-origin:top center;"></div>'
+    + '<div style="display:flex;gap:6px;justify-content:center;margin-top:10px;"><button class="btn-sm" id="srvZoomOut">−</button><button class="btn-sm" id="srvZoomReset">Reset</button><button class="btn-sm" id="srvZoomIn">+</button></div>'
+    + '<div style="display:flex;gap:6px;justify-content:space-between;margin-top:10px;"><button class="btn-sm" id="srvPrevBack">← Back</button><button class="btn-sm btn-primary" id="srvPrevSelect">✔ Select This Photo</button></div></div>';
+  document.body.appendChild(ov);
+  const img = document.getElementById('srvPrevImg'); img.src = dsrPhotoViewUrl(p.url);
+  const apply = () => { img.style.transform = 'scale(' + zoom + ')'; };
+  document.getElementById('srvZoomIn').onclick = () => { zoom = Math.min(4, zoom + 0.5); apply(); };
+  document.getElementById('srvZoomOut').onclick = () => { zoom = Math.max(1, zoom - 0.5); apply(); };
+  document.getElementById('srvZoomReset').onclick = () => { zoom = 1; apply(); };
+  document.getElementById('srvPrevBack').onclick = () => ov.remove();
+  document.getElementById('srvPrevSelect').onclick = () => { try { onPick(p.code, p.url); } finally { srvPhotoClose_(); } };
+}
+// After a Stock Entry save succeeds, the server photos used in it are marked used (kept, but no longer listed).
+function seMarkServerPhotosUsed_(rows) {
+  const who = liveIdentity_();
+  (rows || []).forEach(x => {
+    const b = x.b; if (!b || !b._photoCode || !b._photo) return;
+    const code = b._photoCode; b._photoCode = '';
+    Promise.resolve().then(() => jsonpReliable({ page: 'photoCodeMarkUsedAPI', code: code, empId: who.empId, empName: who.empName })).catch(() => {});
+  });
+}
 function seApplyExistingPhoto(b, url) {
   if (!url || b._photo) return;   // never overwrite a photo the person already picked
   b._photo = url;
@@ -29358,6 +29544,7 @@ async function seSave(scope) {
   try {
     const res = await _fetchWithTimeout(STOCK_GAS_URL, { method:'POST', body: JSON.stringify(payload) }, 90000).then(r=>r.json());
     if (res.ok) {
+      seMarkServerPhotosUsed_(c.rows);
       // v-fix (request — reflect this
       // device's own just-saved Tag stock immediately into the local Stock Tag Cache, so the very
       // next tag typed (here or in DSR/Outlet Issue) is instantly recognized as "already in stock"
@@ -29592,6 +29779,44 @@ const GA_PH_REQKEY_ = { aadhaarFront: 'goldenaura.aadhaarFront', aadhaarBack: 'g
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
+// Which photo this Upload Image button fills, and how a link for it is stored. Null = Camera/Gallery only.
+const NC_PHOTO_PURPOSE_ = { ncSigPhoto: 'SIG', ncCustPhoto: 'CUS', ncAadhaarFront: 'ADF', ncAadhaarBack: 'ADB', ncPanPhoto: 'PANF' };
+function photoSrcFor_(inp) {
+  const id = inp.id || '';
+  const oc = inp.getAttribute('onchange') || '';
+  if (oc.indexOf('slEditPhotoChanged') > -1) return { purpose: 'STK', set: (u, c) => slPhSetUrl_(u, c) };
+  if (id === 'roPhotoInput') return { purpose: 'DSR', set: (u, c) => roPhSetUrl_(u, c) };
+  if (id === 'dsrEditPhotoFile') return { purpose: 'DSR', set: (u, c) => dsrEditPhotoSetUrl_(u, c) };
+  if (id.indexOf('gaEP_') === 0) { const k = id.slice(5); return { purpose: GA_EP_PURPOSE_[k] || 'CUS', set: (u, c) => gaEPSetUrl_(k, u, c) }; }
+  const gb = inp.closest ? inp.closest('.ga-phbox') : null;
+  if (gb && gb.id) {
+    const parts = gb.id.split('-'); const key = parts[parts.length - 1]; const who = parts.slice(1, -1).join('-');
+    return { purpose: GA_PH_PURPOSE_[key] || 'CUS', set: (u, c) => gaPhSetUrl_(who, key, u, c) };
+  }
+  if (id.indexOf('dsrfPf-') === 0) {
+    const p = id.split('-'); const pfx = p[1], eid = p[p.length - 1], who = p.slice(2, -1).join('-');
+    return { purpose: 'DSR', set: (u, c) => dsrfPhSetUrl_(who, eid, pfx, u, 'Photo from ' + c) };
+  }
+  if (id && document.getElementById(id + '-fb')) return { purpose: NC_PHOTO_PURPOSE_[id] || 'CUS', set: (u, c) => ncPhSetUrl_(id, u, c) };
+  return null;
+}
+function roPhSetUrl_(url, code) {
+  if (!window.__roPhotoNeed) return;
+  window.__roPhotos = window.__roPhotos || {};
+  window.__roPhotos[window.__roPhotoNeed.rowKey] = url;
+  const st = document.getElementById('roPhotoState');
+  if (st) st.textContent = 'Photo from ' + code + ' Ready - Press Return Item Again.';
+}
+function dsrEditPhotoSetUrl_(url, code) {
+  __dsrEditNewPhotoBase64 = url;
+  const st = document.getElementById('dsrEditPhotoStatus'); if (st) st.textContent = 'Photo from ' + code + ' — will be used on save';
+}
+function gaEPSetUrl_(slotKey, url, code) {
+  window.__gaEPUrl = window.__gaEPUrl || {};
+  window.__gaEPUrl[slotKey] = url;
+  const inp = document.getElementById('gaEP_' + slotKey); if (inp) inp.value = '';
+  const note = inp && inp.nextElementSibling; if (note) note.textContent = 'Photo from ' + code + ' — will replace this photo on save';
+}
 function upImgSheet_(inp) {
   const old = document.getElementById('upImgSheet'); if (old) old.remove();
   const d = document.createElement('div');
@@ -29600,6 +29825,16 @@ function upImgSheet_(inp) {
     + '<div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px;"><button class="btn-sm btn-primary" id="upImgCam">📷 Camera</button><button class="btn-sm btn-primary" id="upImgGal">🖼️ Gallery</button></div>'
     + '<button class="btn-sm" id="upImgCancel">Cancel</button></div>';
   document.body.appendChild(d);
+  const extra = photoSrcFor_(inp);
+  if (extra) {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-bottom:10px;';
+    row.innerHTML = '<button class="btn-sm" id="upImgSrv">🗂 From Server</button><button class="btn-sm" id="upImgId">🔢 Photo ID</button><button class="btn-sm" id="upImgLive">📡 Live QR</button>';
+    d.querySelector('.modal-box').insertBefore(row, document.getElementById('upImgCancel'));
+    document.getElementById('upImgSrv').onclick = () => { d.remove(); srvPhotoOpen_((c, u) => extra.set(u, c), extra.purpose); };
+    document.getElementById('upImgId').onclick = () => { d.remove(); photoIdAsk_(extra.purpose, (c, u) => extra.set(u, c)); };
+    document.getElementById('upImgLive').onclick = () => { d.remove(); liveQrOpen(u => extra.set(u, 'Live QR')); };
+  }
   const go = cam => {
     d.remove();
     if (cam) inp.setAttribute('capture', 'environment'); else inp.removeAttribute('capture');
@@ -29669,6 +29904,23 @@ function gaPhPick_(who, key, inp) {
     img.src = cropped;
   });
   rd.readAsDataURL(f);
+}
+const GA_PH_PURPOSE_ = { aadhaarFront: 'ADF', aadhaarBack: 'ADB', panPhoto: 'PANF', custPhoto: 'CUS', custSig: 'SIG',
+  nomAadhaarFront: 'ADF', nomAadhaarBack: 'ADB', nomPanPhoto: 'PANF', nomPhoto: 'CUS', nomSig: 'SIG' };
+function gaPhServer_(who, key) {
+  srvPhotoOpen_((code, url) => gaPhSetUrl_(who, key, url, code), GA_PH_PURPOSE_[key] || 'CUS');
+}
+function gaPhIdAsk_(who, key) {
+  photoIdAsk_(GA_PH_PURPOSE_[key] || 'CUS', (code, url) => gaPhSetUrl_(who, key, url, code));
+}
+function gaPhLive_(who, key) {
+  liveQrOpen(url => gaPhSetUrl_(who, key, url, 'Live QR'));
+}
+function gaPhSetUrl_(who, key, url, code) {
+  state.gaPh = state.gaPh || {}; state.gaPh[who] = state.gaPh[who] || {}; state.gaPh[who][key] = url;
+  const id = 'gaPh-' + who + '-' + key;
+  const im = document.getElementById(id + '-img'); if (im) { im.src = dsrPhotoViewUrl(url); im.style.display = 'block'; }
+  const rm = document.getElementById(id + '-rm'); if (rm) rm.style.display = 'inline-block';
 }
 function gaPhRemove_(who, key) {
   if (state.gaPh && state.gaPh[who]) delete state.gaPh[who][key];
@@ -33676,6 +33928,18 @@ function roPhotoAsk_(rowKey, tagNo) {
   box.innerHTML = '<div class="form-row"><label>Photo For Tag ' + escHtml(tagNo) + ' (Required To Put It Back In Stock)</label>' +
     '<div><label class="nc-ph-btn">📷 Upload Image<input type="file" id="roPhotoInput" accept="image/*" onchange="roPhotoChanged()"></label> ' +
     '<span id="roPhotoState" style="font-size:12px;color:var(--text3);">No Photo Yet</span></div></div>';
+}
+function roPhOpt_(kind) {
+  const setIt = (url, code) => {
+    if (!window.__roPhotoNeed) return;
+    window.__roPhotos = window.__roPhotos || {};
+    window.__roPhotos[window.__roPhotoNeed.rowKey] = url;
+    const st = document.getElementById('roPhotoState');
+    if (st) st.textContent = 'Photo from ' + code + ' Ready - Press Return Item Again.';
+  };
+  if (kind === 'srv') srvPhotoOpen_((c, u) => setIt(u, c), 'DSR');
+  else if (kind === 'id') photoIdAsk_('DSR', (c, u) => setIt(u, c));
+  else liveQrOpen(u => setIt(u, 'Live QR'));
 }
 function roPhotoChanged() {
   const f = document.getElementById('roPhotoInput');
@@ -39044,6 +39308,18 @@ const GA_PHOTO_LABELS_ = [['aadhaarPhoto', '🪪 Aadhaar'], ['panPhoto', '🪪 P
 const GA_EDIT_FIELDS_ = [['custName', 'Customer Name'], ['mobile', 'Mobile'], ['amount', 'Amount'], ['coDoWoSo', 'C/o D/o W/o S/o'], ['street', 'Street'], ['area', 'Area'], ['landmark', 'Landmark'], ['town', 'Town'], ['district', 'District'], ['state', 'State'], ['pin', 'PIN'],
   ['aadhaarNo', 'Aadhaar No'], ['panNo', 'PAN No'], ['accountNo', 'Account No'], ['ifsc', 'IFSC'], ['branch', 'Branch'], ['nomName', 'Nominee Name'], ['nomAddress', 'Nominee Address'], ['nomMobile', 'Nominee Mobile'], ['nomAadhaarNo', 'Nominee Aadhaar No'], ['nomPanNo', 'Nominee PAN No']];
 // Edit form photo slots: [field, part index, label, slot id]. Aadhaar Front / Back are two parts of one field.
+const GA_EP_PURPOSE_ = { aadhaarF: 'ADF', aadhaarB: 'ADB', pan: 'PANF', cust: 'CUS', custSig: 'SIG', nomAadhaarF: 'ADF', nomAadhaarB: 'ADB', nomPan: 'PANF', nom: 'CUS', nomSig: 'SIG' };
+window.__gaEPUrl = window.__gaEPUrl || {};
+function gaEPOpt_(slotKey, kind) {
+  const setIt = (url, code) => {
+    window.__gaEPUrl[slotKey] = url;
+    const inp = document.getElementById('gaEP_' + slotKey); if (inp) inp.value = '';
+    const note = inp && inp.nextElementSibling; if (note) note.textContent = 'Photo from ' + code + ' — will replace this photo on save';
+  };
+  if (kind === 'srv') srvPhotoOpen_((c, u) => setIt(u, c), GA_EP_PURPOSE_[slotKey] || 'CUS');
+  else if (kind === 'id') photoIdAsk_(GA_EP_PURPOSE_[slotKey] || 'CUS', (c, u) => setIt(u, c));
+  else liveQrOpen(u => setIt(u, 'Live QR'));
+}
 const GA_EDIT_SLOTS_ = [['aadhaarPhoto', 0, '🪪 Aadhaar Front', 'aadhaarF'], ['aadhaarPhoto', 1, '🪪 Aadhaar Back', 'aadhaarB'], ['panPhoto', 0, '🪪 PAN', 'pan'],
   ['custPhoto', 0, '📷 Customer Photo', 'cust'], ['custSigPhoto', 0, '✍️ Customer Signature', 'custSig'], ['nomAadhaarPhoto', 0, '🪪 Nominee Aadhaar Front', 'nomAadhaarF'],
   ['nomAadhaarPhoto', 1, '🪪 Nominee Aadhaar Back', 'nomAadhaarB'], ['nomPanPhoto', 0, '🪪 Nominee PAN', 'nomPan'], ['nomPhoto', 0, '📷 Nominee Photo', 'nom'], ['nomSigPhoto', 0, '✍️ Nominee Signature', 'nomSig']];
@@ -39165,7 +39441,8 @@ async function gaEditSave_() {
     for (const sl of GA_EDIT_SLOTS_) {
       const inp = document.getElementById('gaEP_' + sl[3]);
       const cur = (String(d[sl[0]] || '').split(/,\s*(?=https?:)/).filter(Boolean))[sl[1]] || '';
-      const val = (inp && inp.files && inp.files[0]) ? await _silentCompressForUpload(await fileToBase64(inp)) : cur;
+      const pickedUrl = (window.__gaEPUrl || {})[sl[3]];
+      const val = pickedUrl ? pickedUrl : ((inp && inp.files && inp.files[0]) ? await _silentCompressForUpload(await fileToBase64(inp)) : cur);
       (parts[sl[0]] = parts[sl[0]] || [])[sl[1]] = val;
     }
     Object.keys(parts).forEach(k => { payload[k] = parts[k].filter(Boolean).join(','); });
