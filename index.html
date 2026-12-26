@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 26-12-2026 15:58 IST -->
+<!-- Build: 26-12-2026 17:00 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -28635,6 +28635,7 @@ function seFormHtml(scope) {
     .se-wrap .se-phprev.show{display:block}
   </style>
   <div class="se-wrap">
+    <div style="text-align:right;margin-bottom:6px;"><button type="button" class="btn-sm" onclick="sePhotoQrOpen()">📱 Photo QR</button></div>
     <div class="se-banner info show" id="${seId(scope,'loadBanner')}">Loading employees and product list…</div>
     <div class="se-card">
       <div class="se-ch">Entry Details</div>
@@ -28750,6 +28751,10 @@ function seItemHtml(n) {
           <div class="se-msg info" data-role="phTxt"></div>
           <img class="se-phprev" data-role="prev" alt="">
           <a href="#" data-role="phRemove" style="display:none;color:var(--red);font-size:11px;font-weight:700;margin-top:4px;">✕ Remove Photo</a>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <input type="text" data-role="photoCode" placeholder="Photo ID from phone" maxlength="20" autocomplete="off" style="flex:1;text-transform:uppercase;">
+            <button type="button" class="btn-sm" data-role="photoCodeBtn">Use Photo ID</button>
+          </div>
         </div>
       </div>
     </div>`;
@@ -28815,6 +28820,7 @@ function seWireItem(scope, b) {
   seR(b,'fileCam').addEventListener('change', ev => seLoadPhoto(b, ev.target));
   seR(b,'fileGal').addEventListener('change', ev => seLoadPhoto(b, ev.target));
   seR(b,'phRemove').addEventListener('click', e => { e.preventDefault(); seRemovePhoto(b); });
+  seR(b,'photoCodeBtn').addEventListener('click', () => sePhotoCodeUse(b));
 }
 function seSetTagMsg(b, cls, txt) { const m = seR(b,'tagMsg'); m.className = 'se-msg ' + cls; m.textContent = txt; }
 
@@ -29042,6 +29048,44 @@ function seRemovePhoto(b) {
   seR(b,'phRemove').style.display = 'none';
   seR(b,'fileCam').value = '';
   seR(b,'fileGal').value = '';
+}
+// Photo ID from the phone upload page (photo.html). One-time: the backend deletes the ID on use.
+async function sePhotoCodeUse(b) {
+  const inp = seR(b,'photoCode'); const code = (inp.value || '').trim().toUpperCase();
+  if (!code) { seR(b,'phTxt').textContent = 'Type the Photo ID first.'; return; }
+  seR(b,'phTxt').textContent = 'Checking Photo ID…';
+  try {
+    const res = await jsonpReliable({ page: 'photoCodeConsumeAPI', code: code });
+    if (!res || !res.ok) { seR(b,'phTxt').textContent = (res && res.error) || 'Photo ID not valid.'; return; }
+    b._photo = res.url;
+    inp.value = '';
+    seR(b,'phTxt').textContent = 'Photo connected from Photo ID ' + code + ' (no re-upload needed)';
+    const pv = seR(b,'prev'); pv.src = res.url; pv.classList.add('show');
+    seR(b,'phRemove').style.display = 'inline-block';
+  } catch (err) { seR(b,'phTxt').textContent = 'Could not check Photo ID. Try again.'; }
+}
+// Stock Level: QR popup that opens the phone photo page (photo.html).
+function sePhotoQrOpen() {
+  const url = WEB_APP_URL + '?page=photoPage';
+  const show = () => {
+    const old = document.getElementById('sePhotoQrModal'); if (old) old.remove();
+    const div = document.createElement('div');
+    div.id = 'sePhotoQrModal'; div.className = 'modal-overlay show';
+    div.innerHTML = '<div class="modal-box" style="max-width:340px;text-align:center;">'
+      + '<div class="modal-title">📱 Photo QR</div>'
+      + '<div style="font-size:12px;margin-bottom:8px;">Scan with the phone camera, login, take the photo. Photo ID comes on the phone.</div>'
+      + '<div id="sePhotoQrBox" style="display:flex;justify-content:center;"></div>'
+      + '<div style="font-size:11px;word-break:break-all;margin-top:8px;opacity:.7;">' + url + '</div>'
+      + '<div style="display:flex;justify-content:flex-end;margin-top:10px;"><button class="btn-sm" onclick="document.getElementById(\'sePhotoQrModal\').remove()">✕ Dismiss</button></div></div>';
+    document.body.appendChild(div);
+    new QRCode(document.getElementById('sePhotoQrBox'), { text: url, width: 220, height: 220 });
+  };
+  if (window.QRCode) { show(); return; }
+  const sc = document.createElement('script');
+  sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  sc.onload = show;
+  sc.onerror = () => toast('Could not load the QR library. Check internet.', 'error');
+  document.head.appendChild(sc);
 }
 // (tag coming back from a sold DSR) used to always ask for a fresh photo even when that exact tag's
 // photo is already sitting in the Sold sheet. The live tag lookup already returns item.photo (the
