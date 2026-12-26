@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 26-12-2026 17:20 IST -->
+<!-- Build: 26-12-2026 17:08 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -29083,10 +29083,13 @@ function sePhotoQrClose() {
   const m = document.getElementById('sePhotoQrModal'); if (m) m.remove();
 }
 async function sePhotoQrOpen() {
-  const empId = String(state.empId || '').trim();
-  if (!empId) { toast('Employee ID not found. Login again.', 'error'); return; }
+  // Director has no employee code: uses the fixed ID "MD" (Photo ID becomes VMD + 5 digits).
+  const isDirectorAdmin = String(state.adminRole || '').toUpperCase().indexOf('DIRECTOR') > -1;
+  const empId = isDirectorAdmin ? 'MD' : String(state.empId || '').trim();
+  const empName = String(state.empName || state.adminName || '').trim();
+  if (!empId && !empName) { toast('Login again to create a Photo QR.', 'error'); return; }
   let res = null;
-  try { res = await jsonpReliable({ page: 'photoQrTokenAPI', empId: empId, empName: state.empName || '' }); } catch (e) { res = null; }
+  try { res = await jsonpReliable({ page: 'photoQrTokenAPI', empId: empId, empName: empName }); } catch (e) { res = null; }
   if (!res || !res.ok) { toast((res && res.error) || 'Could not create QR. Try again.', 'error'); return; }
   const url = WEB_APP_URL + '?page=photoPage&t=' + encodeURIComponent(res.token);
   const loadLib = () => new Promise((resolve, reject) => {
