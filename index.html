@@ -29155,7 +29155,10 @@ function sePhotoQrLib_() {
     document.head.appendChild(sc);
   });
 }
+var LIVE_CONN = null;   // phone already connected: next item needs no new scan
 function liveStop_() {
+  const S = LIVE_SESS;
+  if (S && S.opened) LIVE_CONN = { sid: S.sid, since: S.since, expires: S.expires, empId: S.empId };
   if (LIVE_SESS && LIVE_SESS.timer) clearInterval(LIVE_SESS.timer);
   LIVE_SESS = null;
   const m = document.getElementById('liveQrModal'); if (m) m.remove();
@@ -29168,8 +29171,10 @@ function liveIdentity_() {
 async function liveQrOpen(onPhoto) {
   const who = liveIdentity_();
   if (!who.empId && !who.empName) { toast('Login again to use Live QR.', 'error'); return; }
-  let res = null;
-  try { res = await jsonpReliable({ page: 'liveSessionCreateAPI', empId: who.empId, empName: who.empName }); } catch (e) { res = null; }
+  liveStop_();
+  const conn = (LIVE_CONN && LIVE_CONN.empId === who.empId && Date.now() < LIVE_CONN.expires) ? LIVE_CONN : null;
+  let res = conn ? { ok: true, sid: conn.sid } : null;
+  if (!conn) { try { res = await jsonpReliable({ page: 'liveSessionCreateAPI', empId: who.empId, empName: who.empName }); } catch (e) { res = null; } }
   if (!res || !res.ok) { toast((res && res.error) || 'Could not start Live QR. Try again.', 'error'); return; }
   const url = WEB_APP_URL + '?page=photoPage&live=' + encodeURIComponent(res.sid);
   try { await sePhotoQrLib_(); } catch (e) { toast('Could not load the QR library. Check internet.', 'error'); return; }
@@ -29180,27 +29185,34 @@ async function liveQrOpen(onPhoto) {
     + '<div class="modal-title">📡 Live QR</div>'
     + '<div style="font-size:12px;margin-bottom:8px;">Scan with phone camera. Take the photo, crop and upload. Check the photo here and press OK.</div>'
     + '<div id="liveQrBox" style="display:flex;justify-content:center;"></div>'
-    + '<div id="liveQrStat" style="font-size:12px;margin-top:8px;">v7 · Waiting for scan…</div>'
-    + '<div style="display:flex;justify-content:flex-end;margin-top:12px;"><button class="btn-sm" id="liveQrOk" style="display:none;margin-right:8px;">✔ OK</button><button class="btn-sm" id="liveQrDismiss">✕ Dismiss</button></div></div>';
+    + '<div id="liveQrStat" style="font-size:12px;margin-top:8px;">v8 · Waiting for scan…</div>'
+    + '<div style="display:flex;justify-content:flex-end;margin-top:12px;"><button class="btn-sm" id="liveQrNew" style="display:none;margin-right:8px;">New QR</button><button class="btn-sm" id="liveQrOk" style="display:none;margin-right:8px;">✔ OK</button><button class="btn-sm" id="liveQrDismiss">✕ Dismiss</button></div></div>';
   document.body.appendChild(div);
   new QRCode(document.getElementById('liveQrBox'), { text: url, width: 220, height: 220 });
   document.getElementById('liveQrDismiss').onclick = liveStop_;
   document.getElementById('liveQrOk').onclick = liveAccept_;
-  LIVE_SESS = { sid: res.sid, since: 0, opened: false, timer: null, expires: Date.now() + (Number(res.expiresIn) || 3600) * 1000, onPhoto: onPhoto };
+  LIVE_SESS = { sid: res.sid, empId: who.empId, since: conn ? conn.since : 0, opened: !!conn, timer: null, expires: conn ? conn.expires : Date.now() + (Number(res.expiresIn) || 3600) * 1000, onPhoto: onPhoto };
+  if (conn) {
+    document.getElementById('liveQrBox').innerHTML = '<div style="padding:70px 10px;font-weight:700;">📱 Phone connected.<br>Take the photo…</div>';
+    liveStat_('Waiting for photo…');
+    const n = document.getElementById('liveQrNew'); n.style.display = '';
+    n.onclick = () => { LIVE_SESS.opened = false; LIVE_CONN = null; liveStop_(); liveQrOpen(onPhoto); };
+    livePoll_();
+  }
   LIVE_SESS.timer = setInterval(livePoll_, 1000);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && LIVE_SESS) livePoll_(); });
-function liveStat_(m) { const e = document.getElementById('liveQrStat'); if (e) e.textContent = 'v7 · ' + m; }
+function liveStat_(m) { const e = document.getElementById('liveQrStat'); if (e) e.textContent = 'v8 · ' + m; }
 async function livePoll_() {
   const S = LIVE_SESS; if (!S || S.busy) return;
-  if (Date.now() > S.expires) { liveStop_(); toast('Live QR expired. Make a new one.', 'info'); return; }
+  if (Date.now() > S.expires) { S.opened = false; LIVE_CONN = null; liveStop_(); toast('Live QR expired. Make a new one.', 'info'); return; }
   let r = null;
   S.busy = true;
   try { r = await jsonp({ page: 'liveSessionPollAPI', liveId: S.sid, since: S.since }, 30000); }
   catch (e) { liveStat_('Server check failed: ' + e.message); return; }
   finally { S.busy = false; }
   if (LIVE_SESS !== S) return;   // cancelled or replaced while waiting
-  if (!r || !r.ok) { liveStop_(); toast((r && r.error) || 'Live session ended.', 'error'); return; }
+  if (!r || !r.ok) { S.opened = false; LIVE_CONN = null; liveStop_(); toast((r && r.error) || 'Live session ended.', 'error'); return; }
   liveStat_((r.opened ? 'Phone is open' : 'Waiting for scan…') + ' · checked ' + new Date().toLocaleTimeString());
   // Everything happens in the same box: QR -> waiting -> photo -> OK
   const box = document.getElementById('liveQrBox'); if (!box) return;
@@ -29210,6 +29222,7 @@ async function livePoll_() {
   }
   if (r.urls && r.urls.length) {
     S.url = r.urls[r.urls.length - 1];
+    S.expires = Date.now() + 3600000;   // the server extends the session on every photo
     box.innerHTML = '<img alt="Photo from phone" style="max-width:100%;max-height:300px;border-radius:8px;">';
     box.firstChild.src = dsrPhotoViewUrl(S.url);
     document.getElementById('liveQrOk').style.display = '';
