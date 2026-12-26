@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 26-12-2026 17:00 IST -->
+<!-- Build: 26-12-2026 17:20 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -5147,6 +5147,7 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
         <div class="quick-action-btn" id="adminQASettings" onclick="showAdminPage('settings')"><span class="quick-action-icon">⚙️</span><div class="quick-action-label">Settings</div><div class="quick-action-sub">Access, Theme, Store Data, Password &amp; more</div></div>
         <div class="quick-action-btn" id="adminQABackendSheets" onclick="showAdminPage('backend-sheets')"><span class="quick-action-icon">🗄️</span><div class="quick-action-label">Backend Sheets</div><div class="quick-action-sub">Open raw Google Sheets</div></div>
         <div class="quick-action-btn" id="adminQANewEmployee" onclick="showAdminPage('new-employee')"><span class="quick-action-icon">➕</span><div class="quick-action-label">New Employee</div><div class="quick-action-sub">One form → all backend sheets</div></div>
+        <div class="quick-action-btn" id="adminQAPhotoQr" onclick="sePhotoQrOpen()"><span class="quick-action-icon">📱</span><div class="quick-action-label">Photo QR</div><div class="quick-action-sub">Stock photos from phone</div></div>
         <div class="quick-action-btn" onclick="showAdminPage('customer-360')"><span class="quick-action-icon">🔍</span><div class="quick-action-label">Customer 360°</div><div class="quick-action-sub">Loyalty + Golden Aura + Leads + DSR, one place</div></div>
         <!--
              trend, purchases/loyalty/golden trend, weight sold, social
@@ -28635,7 +28636,6 @@ function seFormHtml(scope) {
     .se-wrap .se-phprev.show{display:block}
   </style>
   <div class="se-wrap">
-    <div style="text-align:right;margin-bottom:6px;"><button type="button" class="btn-sm" onclick="sePhotoQrOpen()">📱 Photo QR</button></div>
     <div class="se-banner info show" id="${seId(scope,'loadBanner')}">Loading employees and product list…</div>
     <div class="se-card">
       <div class="se-ch">Entry Details</div>
@@ -28745,16 +28745,22 @@ function seItemHtml(n) {
         <div>
           <label>Photo</label>
           <div class="se-ph2col">
-            <div class="se-ph"><span>📷</span><span>Take Photo</span><input type="file" accept="image/*" capture="environment" data-role="fileCam"></div>
-            <div class="se-ph"><span>📷</span><span>Upload Image</span><input type="file" accept="image/*" data-role="fileGal"></div>
+            <div class="se-ph" data-role="phPick" style="cursor:pointer;"><span>📷</span><span>Upload Image</span></div>
+          </div>
+          <div data-role="phChoose" class="se-hide" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            <button type="button" class="btn-sm" data-role="chCam">📷 Camera</button>
+            <button type="button" class="btn-sm" data-role="chGal">🖼 Gallery</button>
+            <button type="button" class="btn-sm" data-role="chId">🔢 Photo ID</button>
+          </div>
+          <input type="file" accept="image/*" capture="environment" data-role="fileCam" style="display:none;">
+          <input type="file" accept="image/*" data-role="fileGal" style="display:none;">
+          <div data-role="idRow" class="se-hide" style="display:flex;gap:6px;margin-top:8px;">
+            <input type="text" data-role="photoCode" placeholder="Photo ID from phone" maxlength="20" autocomplete="off" style="flex:1;text-transform:uppercase;">
+            <button type="button" class="btn-sm" data-role="photoCodeBtn">Use Photo ID</button>
           </div>
           <div class="se-msg info" data-role="phTxt"></div>
           <img class="se-phprev" data-role="prev" alt="">
           <a href="#" data-role="phRemove" style="display:none;color:var(--red);font-size:11px;font-weight:700;margin-top:4px;">✕ Remove Photo</a>
-          <div style="display:flex;gap:6px;margin-top:8px;">
-            <input type="text" data-role="photoCode" placeholder="Photo ID from phone" maxlength="20" autocomplete="off" style="flex:1;text-transform:uppercase;">
-            <button type="button" class="btn-sm" data-role="photoCodeBtn">Use Photo ID</button>
-          </div>
         </div>
       </div>
     </div>`;
@@ -28820,6 +28826,11 @@ function seWireItem(scope, b) {
   seR(b,'fileCam').addEventListener('change', ev => seLoadPhoto(b, ev.target));
   seR(b,'fileGal').addEventListener('change', ev => seLoadPhoto(b, ev.target));
   seR(b,'phRemove').addEventListener('click', e => { e.preventDefault(); seRemovePhoto(b); });
+  // Upload Image -> chooser: Camera / Gallery / Photo ID
+  seR(b,'phPick').addEventListener('click', () => seR(b,'phChoose').classList.toggle('se-hide'));
+  seR(b,'chCam').addEventListener('click', () => seR(b,'fileCam').click());
+  seR(b,'chGal').addEventListener('click', () => seR(b,'fileGal').click());
+  seR(b,'chId').addEventListener('click', () => { seR(b,'idRow').classList.remove('se-hide'); seR(b,'photoCode').focus(); });
   seR(b,'photoCodeBtn').addEventListener('click', () => sePhotoCodeUse(b));
 }
 function seSetTagMsg(b, cls, txt) { const m = seR(b,'tagMsg'); m.className = 'se-msg ' + cls; m.textContent = txt; }
@@ -29064,28 +29075,62 @@ async function sePhotoCodeUse(b) {
     seR(b,'phRemove').style.display = 'inline-block';
   } catch (err) { seR(b,'phTxt').textContent = 'Could not check Photo ID. Try again.'; }
 }
-// Stock Level: QR popup that opens the phone photo page (photo.html).
-function sePhotoQrOpen() {
-  const url = WEB_APP_URL + '?page=photoPage';
-  const show = () => {
-    const old = document.getElementById('sePhotoQrModal'); if (old) old.remove();
-    const div = document.createElement('div');
-    div.id = 'sePhotoQrModal'; div.className = 'modal-overlay show';
-    div.innerHTML = '<div class="modal-box" style="max-width:340px;text-align:center;">'
-      + '<div class="modal-title">📱 Photo QR</div>'
-      + '<div style="font-size:12px;margin-bottom:8px;">Scan with the phone camera, login, take the photo. Photo ID comes on the phone.</div>'
-      + '<div id="sePhotoQrBox" style="display:flex;justify-content:center;"></div>'
-      + '<div style="font-size:11px;word-break:break-all;margin-top:8px;opacity:.7;">' + url + '</div>'
-      + '<div style="display:flex;justify-content:flex-end;margin-top:10px;"><button class="btn-sm" onclick="document.getElementById(\'sePhotoQrModal\').remove()">✕ Dismiss</button></div></div>';
-    document.body.appendChild(div);
-    new QRCode(document.getElementById('sePhotoQrBox'), { text: url, width: 220, height: 220 });
+// Stock Level: Photo QR. The QR carries a 1-hour token for the logged-in employee,
+// so the phone opens already logged in (no ID/password). Share link works on any phone.
+var SE_QR_TIMER = null;
+function sePhotoQrClose() {
+  if (SE_QR_TIMER) { clearInterval(SE_QR_TIMER); SE_QR_TIMER = null; }
+  const m = document.getElementById('sePhotoQrModal'); if (m) m.remove();
+}
+async function sePhotoQrOpen() {
+  const empId = String(state.empId || '').trim();
+  if (!empId) { toast('Employee ID not found. Login again.', 'error'); return; }
+  let res = null;
+  try { res = await jsonpReliable({ page: 'photoQrTokenAPI', empId: empId, empName: state.empName || '' }); } catch (e) { res = null; }
+  if (!res || !res.ok) { toast((res && res.error) || 'Could not create QR. Try again.', 'error'); return; }
+  const url = WEB_APP_URL + '?page=photoPage&t=' + encodeURIComponent(res.token);
+  const loadLib = () => new Promise((resolve, reject) => {
+    if (window.QRCode) { resolve(); return; }
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+    sc.onload = resolve; sc.onerror = reject;
+    document.head.appendChild(sc);
+  });
+  try { await loadLib(); } catch (e) { toast('Could not load the QR library. Check internet.', 'error'); return; }
+  sePhotoQrClose();
+  const div = document.createElement('div');
+  div.id = 'sePhotoQrModal'; div.className = 'modal-overlay show';
+  div.innerHTML = '<div class="modal-box" style="max-width:360px;text-align:center;">'
+    + '<div class="modal-title">📱 Photo QR</div>'
+    + '<div style="font-size:12px;margin-bottom:8px;">Scan with phone camera. No login needed. Take photo, Photo ID comes on phone.</div>'
+    + '<div id="sePhotoQrBox" style="display:flex;justify-content:center;"></div>'
+    + '<div id="sePhotoQrTimer" style="font-size:12px;font-weight:700;margin-top:8px;"></div>'
+    + '<div style="display:flex;gap:6px;margin-top:8px;"><input type="text" readonly id="sePhotoQrUrl" value="' + url + '" style="flex:1;font-size:11px;"><button class="btn-sm" id="sePhotoQrCopy">Copy</button></div>'
+    + '<div style="display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap;">'
+    + '<button class="btn-sm" id="sePhotoQrShare">📤 Share</button>'
+    + '<a class="btn-sm" id="sePhotoQrWa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('VSR Stock Photo link: ' + url) + '">💬 WhatsApp</a></div>'
+    + '<div style="display:flex;justify-content:flex-end;margin-top:12px;"><button class="btn-sm" id="sePhotoQrDismiss">✕ Dismiss</button></div></div>';
+  document.body.appendChild(div);
+  new QRCode(document.getElementById('sePhotoQrBox'), { text: url, width: 220, height: 220 });
+  document.getElementById('sePhotoQrDismiss').onclick = sePhotoQrClose;
+  document.getElementById('sePhotoQrCopy').onclick = () => {
+    const f = document.getElementById('sePhotoQrUrl'); f.select();
+    try { navigator.clipboard.writeText(url); toast('Link copied', 'success'); } catch (e) { document.execCommand('copy'); toast('Link copied', 'success'); }
   };
-  if (window.QRCode) { show(); return; }
-  const sc = document.createElement('script');
-  sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
-  sc.onload = show;
-  sc.onerror = () => toast('Could not load the QR library. Check internet.', 'error');
-  document.head.appendChild(sc);
+  document.getElementById('sePhotoQrShare').onclick = () => {
+    if (navigator.share) { navigator.share({ title: 'VSR Stock Photo', url: url }).catch(() => {}); }
+    else { try { navigator.clipboard.writeText(url); toast('Link copied (share not supported here)', 'info'); } catch (e) {} }
+  };
+  let left = Number(res.expiresIn) || 3600;
+  const tick = () => {
+    const t = document.getElementById('sePhotoQrTimer'); if (!t) { sePhotoQrClose(); return; }
+    const mm = String(Math.floor(left / 60)).padStart(2, '0'), ss = String(left % 60).padStart(2, '0');
+    t.textContent = 'Valid for ' + mm + ':' + ss;
+    if (left <= 0) { sePhotoQrClose(); toast('Photo QR expired. Make a new one.', 'info'); return; }
+    left--;
+  };
+  tick();
+  SE_QR_TIMER = setInterval(tick, 1000);
 }
 // (tag coming back from a sold DSR) used to always ask for a fresh photo even when that exact tag's
 // photo is already sitting in the Sold sheet. The live tag lookup already returns item.photo (the
