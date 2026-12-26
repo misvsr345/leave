@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 26-12-2026 11:25 IST -->
+<!-- Build: 26-12-2026 11:58 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -4845,7 +4845,6 @@ div[style*="display: flex"] > .btn-primary:not([style*="flex"]):not([style*="wid
     <div class="page-section" id="admin-walkins">
       <div class="section-hdr"><span class="section-title2">🚶 Walk-ins</span></div>
       <div class="quick-actions-grid">
-        <div class="quick-action-btn" id="adminQAWalkinToday" onclick="wkOpen_('today')"><span class="quick-action-icon">📍</span><div class="quick-action-label">Today</div><div class="quick-action-sub">Today's walk-ins — employee wise</div></div>
         <div class="quick-action-btn" id="adminQAWalkinMonth" onclick="wkOpen_('month')"><span class="quick-action-icon">📅</span><div class="quick-action-label">Running Month</div><div class="quick-action-sub">This month so far</div></div>
         <div class="quick-action-btn" id="adminQAWalkinCustom" onclick="wkOpen_('custom')"><span class="quick-action-icon">🔍</span><div class="quick-action-label">Custom Date</div><div class="quick-action-sub">Pick any date range</div></div>
       </div>
@@ -32603,50 +32602,93 @@ function wkOpen_(mode) {
   showAdminPage('walkins-report');
   setTimeout(function () {
     try {
-      const bar = document.getElementById('walkin-admin-bar'); if (!bar) return;
-      const btn = Array.from(bar.querySelectorAll('.filter-btn')).find(b => (b.getAttribute('onclick') || '').indexOf("'" + mode + "'") > -1);
-      if (btn) btn.click();
+      const sc = 'walkin-admin';
+      if (mode === 'month') {
+        const d = new Date();
+        const first = toYMD(new Date(d.getFullYear(), d.getMonth(), 1));
+        document.getElementById(sc + '-start').value = first;
+        document.getElementById(sc + '-end').value = todayYMD();
+        applyDateScopeCustom(sc);
+      } else {
+        const box = document.getElementById(sc + '-custom');
+        if (box) box.style.display = '';
+      }
     } catch (e) {}
   }, 60);
 }
+// Walk-in Track (26-12-2026): no Today tab. The page opens on YESTERDAY's
+// rows by default. "Custom Date" reveals From / To pickers (pre-filled
+// with yesterday) so any period can be viewed.
+// Walk-in entries are made the next day, so the page defaults to YESTERDAY.
+function walkinYesterdayYMD_() {
+  const d = new Date(todayYMD() + 'T00:00:00');
+  d.setDate(d.getDate() - 1);
+  return toYMD(d);
+}
+function walkinScopeBarHtml_(scopeId, today) {
+  return `
+    <div class="filter-bar" id="${scopeId}-bar">
+      <button class="filter-btn" data-mode="custom" onclick="walkinToggleRange_('${scopeId}')">🔍 Custom Date</button>
+    </div>
+    <div class="date-scope-custom-row" id="${scopeId}-custom" style="display:none;">
+      <div class="form-row"><label>From Date</label><input type="date" lang="en-GB" id="${scopeId}-start" value="${today}"></div>
+      <div class="form-row"><label>To Date</label><input type="date" lang="en-GB" id="${scopeId}-end" value="${today}"></div>
+      <button class="btn-primary" onclick="applyDateScopeCustom('${scopeId}')">🔍 Load</button>
+    </div>`;
+}
+function walkinToggleRange_(scopeId) {
+  const box = document.getElementById(scopeId + '-custom');
+  if (box) box.style.display = (box.style.display === 'none') ? '' : 'none';
+}
 function initWalkinTrackPage(who) {
   const scopeId = 'walkin-' + who;
+  const today = walkinYesterdayYMD_();
   if (!__dateScopes[scopeId]) {
-    mountDateScope(scopeId, { defaultMode: 'month' });
+    const mount = document.getElementById(scopeId + '-mount');
+    if (mount) mount.innerHTML = walkinScopeBarHtml_(scopeId, today);
     registerDateScope(scopeId, (mode, start, end) => loadWalkinTrackTable(who, start, end));
   }
-  const range = dateScopeRange('month');
-  loadWalkinTrackTable(who, range.start, range.end);
+  loadWalkinTrackTable(who, today, today);
 }
 
-// The header's own 🔄 Refresh button re-runs whatever date scope is
-// currently selected, instead of always snapping back to this month.
+// The header's 🔄 Refresh re-runs whatever From / To is in the pickers.
 function refreshWalkinTrackTable(who) {
   const scopeId = 'walkin-' + who;
-  const bar = document.getElementById(scopeId + '-bar');
-  const activeBtn = bar && bar.querySelector('.filter-btn.active');
-  const mode = activeBtn ? (activeBtn.getAttribute('onclick') || '').match(/,'([a-z]+)'\)/)[1] : 'month';
-  if (mode === 'custom') { applyDateScopeCustom(scopeId); return; }
-  const range = dateScopeRange(mode);
-  loadWalkinTrackTable(who, range.start, range.end);
+  const s = document.getElementById(scopeId + '-start');
+  const e = document.getElementById(scopeId + '-end');
+  if (s && e && s.value && e.value) { applyDateScopeCustom(scopeId); return; }
+  const t = walkinYesterdayYMD_();
+  loadWalkinTrackTable(who, t, t);
 }
 
 async function loadWalkinTrackTable(who, start, end) {
   const box = document.getElementById(who === 'admin' ? 'walkinsReportBox' : 'empWalkinsReportBox');
   box.innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
   const params = { page: 'walkinTrackTableAPI', role: who === 'admin' ? 'ADMIN' : 'EMP' };
-  if (who !== 'admin') params.empName = state.empName;
+  if (who !== 'admin') { params.empName = state.empName; params.empId = state.empId || ''; }
   if (start && end) { params.start = start; params.end = end; }
   try {
     const res = await jsonpReliable(params);
     if (!res || !res.ok) throw new Error((res && res.error) || 'Failed to load.');
+    // Client-side guard: keep only rows whose date lies inside From..To, so
+    // a Today / custom pick can never show the whole sheet by accident.
+    if (who !== 'admin') { window.__walkinEmpAll = !!res.allEmp; window.__walkinEmpCanEdit = !!res.canEdit; }
+    let wkRows = res.rows || [];
+    if (start && end) {
+      wkRows = wkRows.filter(r => {
+        const d = String(r.date || '');
+        if (d.length !== 10) return false;
+        const ymd = d.substring(6, 10) + '-' + d.substring(3, 5) + '-' + d.substring(0, 2);
+        return ymd >= start && ymd <= end;
+      });
+    }
     // Cache the full unfiltered set for admin so the employee-name search
     // box below can filter instantly client-side, without a re-fetch.
     if (who === 'admin') {
-      window.__walkinRowsAdmin = res.rows || [];
+      window.__walkinRowsAdmin = wkRows;
       window.__walkinSearchTerm = ''; // fresh date range = fresh search box
     }
-    renderWalkinTrackTable(who, res.rows || []);
+    renderWalkinTrackTable(who, wkRows);
   } catch (e) {
     box.innerHTML = '<div class="empty-state"><p>' + e.message + '</p><button class="btn-secondary" style="margin-top:8px;width:36px;height:36px;padding:0;border-radius:50%;font-size:16px;line-height:36px;" onclick="loadWalkinTrackTable(\'' + who + '\',\'' + (start||'') + '\',\'' + (end||'') + '\')" title="Retry">🔄</button></div>';
   }
@@ -32666,10 +32708,12 @@ function filterWalkinTrackByEmployee(term) {
 function renderWalkinTrackTable(who, rows) {
   const box = document.getElementById(who === 'admin' ? 'walkinsReportBox' : 'empWalkinsReportBox');
   const isAdmin = who === 'admin';
+  const showAll = isAdmin || window.__walkinEmpAll === true;
+  const canEdit = isAdmin || window.__walkinEmpCanEdit === true;
 
   // Admin's employee-name search box sits above the table/empty-state
   // either way, so it's never lost when a filter returns zero rows.
-  const searchBarHtml = isAdmin ? `
+  const searchBarHtml = showAll ? `
     <div style="display:flex;gap:8px;margin-bottom:10px;">
       <input type="text" id="walkinEmpSearch" placeholder="🔎 Search employee name... (leave blank for All)"
         oninput="filterWalkinTrackByEmployee(this.value)"
@@ -32681,7 +32725,7 @@ function renderWalkinTrackTable(who, rows) {
 
   const rowHtml = r => `<tr id="wtRow-${r.rowNum}" style="border-bottom:1px solid var(--border);">
     <td style="padding:5px 8px;white-space:nowrap;">${r.date}</td>
-    ${isAdmin ? `<td style="padding:5px 8px;font-weight:600;white-space:nowrap;">${properCase(r.employee)}</td>` : ''}
+    ${showAll ? `<td style="padding:5px 8px;font-weight:600;white-space:nowrap;">${properCase(r.employee)}</td>` : ''}
     <td class="wt-cell" data-k="deals" style="padding:5px 8px;text-align:center;">${r.deals}</td>
     <td class="wt-cell" data-k="purchased" data-v="${r.purchased}" style="padding:5px 8px;text-align:center;${r.addedPurch ? 'background:#FFE082;font-weight:700;color:#3a2a00;' : ''}"${r.addedPurch ? ' title="' + r.addedPurch + ' added from excess DSR"' : ''}>${r.purchased}${r.addedPurch ? ' <span style="font-size:10px;font-weight:600;">(+' + r.addedPurch + ')</span>' : ''}</td>
     <td class="wt-cell" data-k="nonPurchased" style="padding:5px 8px;text-align:center;">${r.nonPurchased}</td>
@@ -32689,7 +32733,7 @@ function renderWalkinTrackTable(who, rows) {
     <td class="wt-cell" data-k="instagram" style="padding:5px 8px;text-align:center;">${r.instagram}</td>
     <td class="wt-cell" data-k="facebook" style="padding:5px 8px;text-align:center;">${r.facebook}</td>
     <td class="wt-cell" data-k="whatsapp" style="padding:5px 8px;text-align:center;">${r.whatsapp}</td>
-    ${isAdmin ? `<td style="padding:5px 8px;text-align:center;white-space:nowrap;">
+    ${canEdit ? `<td style="padding:5px 8px;text-align:center;white-space:nowrap;">
         <button class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="startWalkinRowEdit(${r.rowNum})">✏️ Edit</button>
       </td>` : ''}
   </tr>`;
@@ -32701,20 +32745,20 @@ function renderWalkinTrackTable(who, rows) {
   numKeys.forEach(k => { totals[k] = rows.reduce((sum, r) => sum + (Number(r[k]) || 0), 0); });
   const totalHtml = `<tr style="border-top:2px solid var(--purple);background:var(--purple-bg);font-weight:800;">
     <td style="padding:6px 8px;">GRAND TOTAL</td>
-    ${isAdmin ? '<td style="padding:6px 8px;"></td>' : ''}
+    ${canEdit ? '<td style="padding:6px 8px;"></td>' : ''}
     ${numKeys.map(k => `<td style="padding:6px 8px;text-align:center;">${totals[k]}</td>`).join('')}
-    ${isAdmin ? '<td style="padding:6px 8px;"></td>' : ''}
+    ${canEdit ? '<td style="padding:6px 8px;"></td>' : ''}
   </tr>`;
 
-  const html = `${searchBarHtml}<div class="card"><div class="card-title">🚶 Walk-in Track ${isAdmin ? '— All Employees' : '— My Entries'}</div>
+  const html = `${searchBarHtml}<div class="card"><div class="card-title">🚶 Walk-in Track ${showAll ? '— All Employees' : '— My Entries'}</div>
     <div class="scroll-x-visible" style="overflow-x:auto;"><table class="wt-table" style="width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;">
     <thead><tr style="background:var(--purple-bg);">
       <th style="padding:6px 10px;text-align:left;">Date</th>
-      ${isAdmin ? '<th style="padding:6px 10px;text-align:left;">Employee</th>' : ''}
+      ${showAll ? '<th style="padding:6px 10px;text-align:left;">Employee</th>' : ''}
       <th style="padding:6px 10px;">Deals</th>
       <th style="padding:6px 10px;">Purchased</th><th style="padding:6px 10px;">Non-Purchased</th><th style="padding:6px 10px;">Google Review</th>
       <th style="padding:6px 10px;">Instagram</th><th style="padding:6px 10px;">Facebook</th><th style="padding:6px 10px;">Whatsapp</th>
-      ${isAdmin ? '<th style="padding:6px 10px;"></th>' : ''}
+      ${canEdit ? '<th style="padding:6px 10px;"></th>' : ''}
     </tr></thead><tbody>
     ${rows.map(rowHtml).join('')}
     ${totalHtml}
@@ -32725,7 +32769,7 @@ function renderWalkinTrackTable(who, rows) {
   // Re-focus + restore the search box's own text and cursor position
   // (innerHTML replace above wipes the whole element) so re-rendering on
   // every keystroke doesn't interrupt typing.
-  if (isAdmin) {
+  if (showAll) {
     const searchInp = document.getElementById('walkinEmpSearch');
     if (searchInp && window.__walkinSearchTerm) {
       searchInp.value = window.__walkinSearchTerm;
@@ -32751,12 +32795,16 @@ function startWalkinRowEdit(rowNum) {
   const actionTd = tr.querySelector('td:last-child');
   actionTd.innerHTML = `
     <button class="btn-primary" style="padding:4px 8px;font-size:11px;" onclick="saveWalkinRowEdit(${rowNum})">💾 Save</button>
-    <button class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="refreshWalkinTrackTable('admin')">✕</button>`;
+    <button class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="refreshWalkinTrackTable(walkinWhoOf_(document.getElementById('wtRow-${rowNum}')))">✕</button>`;
+}
+function walkinWhoOf_(tr) {
+  return (tr && tr.closest && tr.closest('#empWalkinsReportBox')) ? 'emp' : 'admin';
 }
 async function saveWalkinRowEdit(rowNum) {
   const tr = document.getElementById('wtRow-' + rowNum);
   if (!tr) return;
-  const payload = { page: 'updateWalkinTrackRow', role: state.adminRole, rowNum: rowNum };
+  const who = walkinWhoOf_(tr);
+  const payload = { page: 'updateWalkinTrackRow', role: who === 'admin' ? state.adminRole : 'EMP', empId: state.empId || '', rowNum: rowNum };
   tr.querySelectorAll('.wt-cell').forEach(td => {
     payload[td.dataset.k] = td.querySelector('input').value || 0;
   });
@@ -32765,7 +32813,7 @@ async function saveWalkinRowEdit(rowNum) {
     const res = await jsonpWriteOnce(payload, makeIdemKey(['wtEdit', rowNum]));
     if (res && res.ok) {
       toast('✅ Row updated', 'success');
-      refreshWalkinTrackTable('admin');
+      refreshWalkinTrackTable(who);
     } else {
       toast('❌ ' + ((res && res.error) || 'Update failed'), 'error');
     }
