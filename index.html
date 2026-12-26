@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 26-12-2026 17:20 IST -->
+<!-- Build: 26-12-2026 18:00 IST -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -28745,10 +28745,10 @@ function seItemHtml(n) {
         </div>
         <div>
           <label>Photo</label>
-          <div class="se-ph2col">
+          <div class="se-ph2col" style="display:none;">
             <div class="se-ph" data-role="phPick" style="cursor:pointer;"><span>📷</span><span>Upload Image</span></div>
           </div>
-          <div data-role="phChoose" class="se-hide" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <div data-role="phChoose" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
             <button type="button" class="btn-sm" data-role="chCam">📷 Camera</button>
             <button type="button" class="btn-sm" data-role="chGal">🖼 Gallery</button>
             <button type="button" class="btn-sm" data-role="chId">🔢 Photo ID</button>
@@ -28838,7 +28838,6 @@ function seWireItem(scope, b) {
     seR(b,'phTxt').textContent = 'Photo received from phone (Live QR)';
     const pv = seR(b,'prev'); pv.src = dsrPhotoViewUrl(url); pv.classList.add('show');
     seR(b,'phRemove').style.display = 'inline-block';
-    seR(b,'phChoose').classList.add('se-hide');
   }));
   seR(b,'photoCodeBtn').addEventListener('click', () => sePhotoCodeUse(b));
 }
